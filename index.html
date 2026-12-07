@@ -22,6 +22,7 @@
   .meal-card,.hh-card{transition:transform .12s ease,box-shadow .12s ease}
   .meal-card:hover,.hh-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000!important;color:inherit}
   .hh-card:hover{color:#fff}
+  @media (max-width:420px){.meal-card div[style*="font-size:22px"]{font-size:18px!important}.meal-card>div{padding:10px 11px 12px!important}}
 </style>
 
 <link rel="icon" type="image/png" href="https://static.wixstatic.com/media/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png/v1/fill/w_192,h_192,al_c,q_90/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png">
@@ -84,7 +85,7 @@
       </div>
       <span style="background:#FFD400;color:#141210;font-weight:900;font-size:15px;text-transform:uppercase;padding:14px 22px;border:3px solid #000;box-shadow:4px 4px 0 #000;white-space:nowrap">Grab Happy Hour →</span>
     </a>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:22px">
+    <div class="meal-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(12px,2vw,18px);margin-top:22px">
       <a href="/order?start=kebab" class="meal-card" style="display:flex;flex-direction:column;background:#fff;color:#141210;border:3px solid #000;box-shadow:6px 6px 0 #000;overflow:hidden">
         <img src="https://static.wixstatic.com/media/65fc69_af4e7279a16f4cc4aac3bc6260769d7a~mv2.jpg/v1/fill/w_600,h_450,al_c,q_85/65fc69_af4e7279a16f4cc4aac3bc6260769d7a~mv2.jpg" alt="Kebab wrap with chips and a drink" loading="lazy" width="600" height="450" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #000">
         <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1">
