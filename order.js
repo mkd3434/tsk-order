@@ -536,7 +536,7 @@ function onAct(act) {
   var o = getOrderCartState(), b = S.b, p = act.split(":"), cmd = p[0];
   if (cmd === "home") return go("home");
   if (cmd === "cart") return go("cart");
-  if (cmd === "neworder") { history.replaceState(null, "", "/"); return go("home"); }
+  if (cmd === "neworder") { history.replaceState(null, "", "/order"); return go("home"); }
   if (cmd === "tile") {
     var t = TILES[Number(p[1])], es = tileEntries(t);
     if (es.length) startBuild(es[0], t);

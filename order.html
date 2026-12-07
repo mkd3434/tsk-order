@@ -1,8 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Turkish Stars Kebab · Order online</title>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"","/order"+location.search+location.hash);</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order pickup · Turkish Stars Kebab · Fraser Cove, Tauranga</title>
+<meta name="description" content="Build your 100% Halal kebab, meat on chips or rice, pizza or calzone and order pickup from Turkish Stars Kebab, 261d Fraser Street, Tauranga.">
 <meta name="robots" content="noindex">
-<link rel="canonical" href="https://order.turkishstarskebab.nz/">
-<script>location.replace("/" + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0; url=/">
-</head><body><a href="/">Order online</a></body></html>
+<meta property="og:title" content="Order pickup · Turkish Stars Kebab">
+<meta property="og:description" content="Build it your way and pick it up hot at Fraser Cove, Tauranga.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#E9E6DF;color:#141210}
+a{color:#E5342A;text-decoration:none}
+a:hover{color:#C12519}
+button:disabled{cursor:not-allowed!important}
+button:focus-visible,a:focus-visible{outline:3px solid #E5342A;outline-offset:2px}
+.page{min-height:100dvh;background-color:#E9E6DF;background-image:radial-gradient(#d4d0c6 1.5px,transparent 1.5px);background-size:26px 26px}
+#app{position:relative;height:100dvh;width:100%;max-width:1080px;margin:0 auto;box-shadow:0 0 0 3px #000;overflow:hidden;display:flex;flex-direction:column;background:#FFFDF4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.has-wix-banner #app{height:calc(100dvh - 76px)}
+#app a[href="/"] span{white-space:nowrap}
+#app button[data-act="cart"]{white-space:nowrap}
+@media (max-width:420px){#app a[href="/"] svg{display:none}#app a[href="/"] span:first-of-type{font-size:16px!important}#app button[data-act="cart"][style*="font-size:12px"]{font-size:11px!important;padding:5px 7px!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1 class="sr">Order pickup from Turkish Stars Kebab</h1>
+<div id="app" aria-live="polite"><p style="padding:40px 16px;text-align:center;font-weight:800">Loading the menu…</p></div>
+</div>
+<noscript><p style="text-align:center;padding:20px">Please turn on JavaScript to order online, or call us on 07 579 6390.</p></noscript>
+<script>
+(function(){var b=document.body;function c(){b.classList.toggle("has-wix-banner",!!document.getElementById("wixheadless-banner-container"));}
+new MutationObserver(c).observe(b,{childList:true,subtree:true});c();})();
+</script>
+<script type="module" src="/order.js"></script>
+</body>
+</html>
