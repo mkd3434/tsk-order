@@ -211,8 +211,7 @@ function homeView(o) {
   var m = menus.getState(), st = statusInfo(o), h = "";
   h += '<div class="scroll" style="flex:1;overflow-y:auto;overflow-x:hidden">';
   h += '<div style="background:' + INK + ';padding:22px clamp(18px,4vw,40px) 26px;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:radial-gradient(circle at 92% 8%,rgba(229,52,42,.55),transparent 55%)"></div>' +
-    '<div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px"><a href="/" style="display:flex;align-items:center;gap:8px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.6l2.95 6.4 7 .75-5.2 4.7 1.4 6.95L12 17.9 5.85 21.4l1.4-6.95-5.2-4.7 7-.75z" fill="#FFD400" stroke="#E5342A" stroke-width="1.2"></path></svg>' +
-    '<span style="font-family:\'Permanent Marker\',cursive;color:#fff;font-size:19px">Turkish Stars</span><span style="border:2px solid ' + YEL + ';color:' + YEL + ';font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span></a>' + cartPill(o) + '</div>' +
+    '<div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px"><a href="/" style="display:flex;align-items:center;gap:8px"><img src="https://static.wixstatic.com/media/65fc69_0b033f8136574e67a63041bafe9e9be5~mv2.png" alt="Turkish Stars Kebab" width="96" height="40" style="height:40px;width:auto;display:block"><span style="border:2px solid ' + YEL + ';color:' + YEL + ';font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span></a>' + cartPill(o) + '</div>' +
     '<div style="position:relative;font-family:\'Permanent Marker\',cursive;color:' + YEL + ';font-size:18px;margin-top:20px">' + greet() + '</div>' +
     '<h1 style="position:relative;font-family:Anton,sans-serif;color:#fff;font-size:42px;line-height:.92;text-transform:uppercase;margin:6px 0 0">What are we<br><span style="display:inline-block;background:' + YEL + ';color:' + INK + ';padding:0 .1em;transform:rotate(-1.5deg)">eating</span> today?</h1>' +
     '<div style="position:relative;display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;font-weight:700;color:#cfc9bf"><span style="width:8px;height:8px;border-radius:50%;background:' + st.dot + ';flex:none"></span>' + esc(st.line) + ' · 261d Fraser St</div></div>';
@@ -490,7 +489,16 @@ function render(resetScroll) {
   if (sc2) sc2.scrollTop = (resetScroll || key !== lastKey) ? 0 : top;
   lastKey = key;
 }
-menus.subscribe(function () { render(); });
+var startKey = (location.search.match(/[?&]start=([a-z]+)/) || [])[1] || "";
+function tryStart() {
+  if (!startKey || S.screen !== "home" || S.b) return;
+  var ms = menus.getState(); if (!ms.menus || !ms.menus.length) return;
+  var k = startKey; startKey = "";
+  history.replaceState(null, "", "/order");
+  if (k === "happy") return onAct("happy");
+  for (var i = 0; i < TILES.length; i++) if (TILES[i].key === k) return onAct("tile:" + i);
+}
+menus.subscribe(function () { render(); tryStart(); });
 var dayTries = 0, gbFixing = false, slotDay = "";
 function dayKey(n, tz) {
   var d = new Date(Date.now() + n * 86400000);

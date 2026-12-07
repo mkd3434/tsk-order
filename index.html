@@ -18,9 +18,14 @@
   @keyframes tsk-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   .hdr-name{white-space:nowrap}
   @media (max-width:560px){.hdr-status{display:none!important}.hdr-name{font-size:17px!important}}
-  @media (max-width:370px){.hdr-star{display:none}}
+  @media (max-width:560px){.hdr-logo{height:40px!important}}
+  .meal-card,.hh-card{transition:transform .12s ease,box-shadow .12s ease}
+  .meal-card:hover,.hh-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000!important;color:inherit}
+  .hh-card:hover{color:#fff}
 </style>
 
+<link rel="icon" type="image/png" href="https://static.wixstatic.com/media/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png/v1/fill/w_192,h_192,al_c,q_90/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png">
+<link rel="apple-touch-icon" href="https://static.wixstatic.com/media/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png/v1/fill/w_180,h_180,al_c,q_90/65fc69_0a49f2f466ca4d60b75e9ad6f282af36~mv2.png">
 </head>
 <body>
 
@@ -29,8 +34,7 @@
   <header style="position:sticky;top:0;z-index:50;background:#141210;border-bottom:4px solid #FFD400">
     <div style="max-width:1200px;margin:0 auto;padding:10px clamp(14px,4vw,36px);display:flex;align-items:center;gap:16px">
       <a href="#" style="display:flex;align-items:center;gap:9px;margin-right:auto">
-        <svg class="hdr-star" width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 1.6l2.95 6.4 7 .75-5.2 4.7 1.4 6.95L12 17.9 5.85 21.4l1.4-6.95-5.2-4.7 7-.75z" fill="#FFD400" stroke="#E5342A" stroke-width="1.2"/></svg>
-        <span class="hdr-name" style="font-family:'Permanent Marker',cursive;color:#fff;font-size:19px">Turkish Stars</span>
+        <img class="hdr-logo" src="https://static.wixstatic.com/media/65fc69_0b033f8136574e67a63041bafe9e9be5~mv2.png" alt="Turkish Stars Kebab" width="116" height="48" style="height:48px;width:auto;display:block">
         <span style="border:2px solid #FFD400;color:#FFD400;font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span>
       </a>
       <span class="hdr-status" style="display:flex;align-items:center;gap:7px;color:#cfc9bf;font-size:12.5px;font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:#3fbf62" id="tsk-open-dot"></span><span id="tsk-open-line">Open</span></span>
@@ -72,12 +76,51 @@
   <!-- ORDER DIRECT -->
   <section style="max-width:1200px;margin:0 auto;padding:clamp(48px,6vw,84px) clamp(16px,4vw,40px)">
     <div style="display:inline-block;background:#141210;transform:rotate(-1.4deg);padding:8px 20px 10px;box-shadow:6px 6px 0 #FFD400"><h2 style="font-family:'Permanent Marker',cursive;color:#fff;font-size:clamp(24px,3.6vw,38px);margin:0">Order online, get more</h2></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:30px">
-      <div style="background:#fff;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:22px">
-        <div style="font-family:Anton,sans-serif;font-size:40px;color:#E5342A;line-height:1">🧄</div>
-        <div style="font-family:Anton,sans-serif;font-size:20px;text-transform:uppercase;margin-top:8px">Free garlic bread</div>
-        <p style="font-size:14px;font-weight:600;color:#5f5a52;line-height:1.5;margin:6px 0 0">Spend $60 or more online and add one free in your cart, if you want it.</p>
+    <a href="/order?start=happy" class="hh-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:30px;background:#E5342A;color:#fff;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:22px clamp(18px,3vw,30px)">
+      <div>
+        <span style="display:inline-block;background:#FFD400;color:#141210;border:2px solid #000;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:3px 9px">11am – 5pm</span>
+        <div style="font-family:Anton,sans-serif;font-size:clamp(32px,5vw,48px);text-transform:uppercase;line-height:1;margin-top:10px">Happy Hour · $22</div>
+        <div style="font-size:15px;font-weight:700;margin-top:6px">Small kebab + chips + small drink</div>
       </div>
+      <span style="background:#FFD400;color:#141210;font-weight:900;font-size:15px;text-transform:uppercase;padding:14px 22px;border:3px solid #000;box-shadow:4px 4px 0 #000;white-space:nowrap">Grab Happy Hour →</span>
+    </a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:22px">
+      <a href="/order?start=kebab" class="meal-card" style="display:flex;flex-direction:column;background:#fff;color:#141210;border:3px solid #000;box-shadow:6px 6px 0 #000;overflow:hidden">
+        <img src="https://static.wixstatic.com/media/65fc69_af4e7279a16f4cc4aac3bc6260769d7a~mv2.jpg/v1/fill/w_600,h_450,al_c,q_85/65fc69_af4e7279a16f4cc4aac3bc6260769d7a~mv2.jpg" alt="Kebab wrap with chips and a drink" loading="lazy" width="600" height="450" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #000">
+        <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1">
+          <div style="font-family:Anton,sans-serif;font-size:22px;text-transform:uppercase;line-height:1.05">Kebab</div>
+          <div style="font-size:13px;font-weight:600;color:#5f5a52">Meat · Salad · Sauce</div>
+          <div style="margin-top:auto;padding-top:10px;font-weight:900;font-size:13px;text-transform:uppercase;color:#E5342A">Order now →</div>
+        </div>
+      </a>
+      <a href="/order?start=bowl" class="meal-card" style="display:flex;flex-direction:column;background:#fff;color:#141210;border:3px solid #000;box-shadow:6px 6px 0 #000;overflow:hidden">
+        <img src="https://static.wixstatic.com/media/65fc69_70c78ad08193462c88666332c161292e~mv2.png/v1/fill/w_600,h_450,al_c,q_85/65fc69_70c78ad08193462c88666332c161292e~mv2.png" alt="Meat on chips with salad and sauce" loading="lazy" width="600" height="450" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #000">
+        <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1">
+          <div style="font-family:Anton,sans-serif;font-size:22px;text-transform:uppercase;line-height:1.05">Chips or Rice</div>
+          <div style="font-size:13px;font-weight:600;color:#5f5a52">Base · Meat · Sauce</div>
+          <div style="margin-top:auto;padding-top:10px;font-weight:900;font-size:13px;text-transform:uppercase;color:#E5342A">Order now →</div>
+        </div>
+      </a>
+      <a href="/order?start=pizza" class="meal-card" style="display:flex;flex-direction:column;background:#fff;color:#141210;border:3px solid #000;box-shadow:6px 6px 0 #000;overflow:hidden">
+        <img src="https://static.wixstatic.com/media/65fc69_7535b3639dc74232b9ba5e792a1b0e71~mv2.jpg/v1/fill/w_600,h_450,al_c,q_85/65fc69_7535b3639dc74232b9ba5e792a1b0e71~mv2.jpg" alt="Pizza" loading="lazy" width="600" height="450" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #000">
+        <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1">
+          <div style="font-family:Anton,sans-serif;font-size:22px;text-transform:uppercase;line-height:1.05">Pizza</div>
+          <div style="font-size:13px;font-weight:600;color:#5f5a52">10" or 12"</div>
+          <div style="margin-top:auto;padding-top:10px;font-weight:900;font-size:13px;text-transform:uppercase;color:#E5342A">Order now →</div>
+        </div>
+      </a>
+      <a href="/order?start=calzone" class="meal-card" style="display:flex;flex-direction:column;background:#fff;color:#141210;border:3px solid #000;box-shadow:6px 6px 0 #000;overflow:hidden">
+        <img src="https://static.wixstatic.com/media/65fc69_98d37d949f76467280e6d9f7e912f532~mv2.jpg/v1/fill/w_600,h_450,al_c,q_85/65fc69_98d37d949f76467280e6d9f7e912f532~mv2.jpg" alt="Calzone" loading="lazy" width="600" height="450" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #000">
+        <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1">
+          <div style="font-family:Anton,sans-serif;font-size:22px;text-transform:uppercase;line-height:1.05">Calzone</div>
+          <div style="font-size:13px;font-weight:600;color:#5f5a52">Folded &amp; baked</div>
+          <div style="margin-top:auto;padding-top:10px;font-weight:900;font-size:13px;text-transform:uppercase;color:#E5342A">Order now →</div>
+        </div>
+      </a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:22px;background:#FFF8E2;border:3px solid #000;padding:14px 18px;font-weight:700;font-size:15px">
+      <span style="font-size:26px" aria-hidden="true">🧄</span>
+      <span><b style="font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:18px">Free garlic bread</b> · Spend $60 or more online and add one free in your cart, if you want it.</span>
     </div>
   </section>
 
@@ -99,7 +142,7 @@
         <div style="font-family:'Permanent Marker',cursive;font-size:clamp(26px,4vw,40px)">Happy Hour 11am – 5pm</div>
         <div style="font-weight:700;font-size:16px;margin-top:4px">Small kebab + chips + small drink for $22. Tuesday to Sunday.</div>
       </div>
-      <a href="/order" style="background:#141210;color:#FFD400;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 26px;border:3px solid #000;box-shadow:5px 5px 0 #E5342A">Order now</a>
+      <a href="/order?start=happy" style="background:#141210;color:#FFD400;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 26px;border:3px solid #000;box-shadow:5px 5px 0 #E5342A">Order now</a>
     </div>
   </section>
 
@@ -124,7 +167,7 @@
 
   <footer style="background:#141210;color:#9a948a;padding:28px clamp(16px,4vw,40px)">
     <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;font-weight:600">
-      <span><span style="font-family:'Permanent Marker',cursive;color:#fff;font-size:16px">Turkish Stars</span> · 100% halal · Tauranga</span>
+      <span><img src="https://static.wixstatic.com/media/65fc69_0b033f8136574e67a63041bafe9e9be5~mv2.png" alt="Turkish Stars Kebab" width="77" height="32" style="height:32px;width:auto;vertical-align:middle;margin-right:8px">100% halal · Tauranga</span>
       <span>© 2026 Turkish Stars Kebab</span>
     </div>
   </footer>
