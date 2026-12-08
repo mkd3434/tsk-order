@@ -201,19 +201,10 @@ function cartPill(o) {
   if (!n) return "";
   return '<button data-act="cart" style="cursor:pointer;display:flex;align-items:center;gap:6px;background:' + YEL + ';border:2px solid #000;color:' + INK + ';font-family:inherit;font-weight:900;font-size:12px;padding:6px 10px;box-shadow:2px 2px 0 ' + RED + '">🛒 ' + n + ' · ' + esc(o.cart.subtotal || "") + '</button>';
 }
-var SPRING_ROLL_IMG = "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=480&h=360&fit=crop&q=75";
-var MEZZE_PICS = [["/images/mezze-falafel.jpg", "Falafel & veggie fritter"], ["/images/mezze-dips.jpg", "Hummus & beetroot dip"], ["https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=400&h=400&fit=crop&q=75", "Spring rolls"]];
+var STOCK_IMG = [[/mezze/i, "https://images.unsplash.com/photo-1788795567489-22430aa94402?w=480&h=360&fit=crop&q=75"], [/wedges/i, "https://images.unsplash.com/photo-1565310022184-f23a884f29da?w=480&h=360&fit=crop&q=75"], [/spring ?roll/i, "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=480&h=360&fit=crop&q=75"]];
 function isPlatter(item) { return /mezze/i.test(item && item.name || ""); }
-function fallbackImg(item) { return /spring ?roll/i.test(item && item.name || "") ? SPRING_ROLL_IMG : ""; }
+function fallbackImg(item) { var n = item && item.name || ""; for (var i = 0; i < STOCK_IMG.length; i++) if (STOCK_IMG[i][0].test(n)) return STOCK_IMG[i][1]; return ""; }
 function itemDesc(item) { return clean(item && item.description || "").replace(/^\(\s*/, "").replace(/\s*\)$/, ""); }
-function platterCard(act, item, sub, price, disabled) {
-  var desc = itemDesc(item);
-  return '<button data-act="' + act + '"' + (disabled ? " disabled" : "") + ' style="grid-column:1/-1;cursor:pointer;text-align:left;padding:0;background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:inherit;color:' + INK + ';overflow:hidden;display:flex;flex-direction:column' + (disabled ? ";opacity:.5;cursor:not-allowed" : "") + '">' +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#000;border-bottom:3px solid #000">' + MEZZE_PICS.map(function (p) { return '<div style="position:relative;aspect-ratio:4/3;overflow:hidden;background:#7a4a26"><img src="' + esc(p[0]) + '" alt="' + esc(p[1]) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(20,18,16,.8);color:#fff;font-size:10px;font-weight:800;padding:3px 5px;line-height:1.2">' + esc(p[1]) + '</span></div>'; }).join("") + '</div>' +
-    '<div style="padding:10px 12px 12px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:Anton,sans-serif;font-size:19px;text-transform:uppercase;line-height:1">' + esc(clean(item.name)) + '</div>' + (price ? '<div style="font-size:14px;font-weight:900;color:' + RED + ';white-space:nowrap">' + esc(price) + '</div>' : "") + '</div>' +
-    (desc ? '<div style="font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.4">' + esc(desc) + '</div>' : "") +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span style="font-size:11px;font-weight:900;color:' + RED + ';text-transform:uppercase">' + esc(sub) + '</span><span style="font-size:10.5px;font-weight:600;color:' + GREY + '">Example photos</span></div></div></button>';
-}
 function tileCard(act, img, name, sub, price, disabled) {
   return '<button data-act="' + act + '"' + (disabled ? " disabled" : "") + ' style="cursor:pointer;text-align:left;padding:0;background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:inherit;color:' + INK + ';overflow:hidden;display:flex;flex-direction:column' + (disabled ? ";opacity:.5;cursor:not-allowed" : "") + '">' +
     '<div style="height:84px;width:100%;background:#7a4a26;border-bottom:3px solid #000;overflow:hidden">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' : "") + '</div>' +
@@ -258,10 +249,9 @@ function homeView(o) {
   if (more.length) {
     h += '<div style="padding:26px 16px 28px"><div style="display:inline-block;background:' + YEL + ';transform:rotate(-1.5deg);padding:5px 14px 7px;box-shadow:4px 4px 0 #000"><h2 style="font-family:\'Permanent Marker\',cursive;color:' + INK + ';font-size:20px;margin:0">Sides &amp; snacks</h2></div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px">';
-    more.slice().sort(function (x, y) { return (isPlatter(y.item) ? 1 : 0) - (isPlatter(x.item) ? 1 : 0); }).forEach(function (e) {
-      var sub = e.item.soldOut ? "Sold out" : needsChoice(e.item) ? "Choose options" : "Tap to add", dis = !canOrder(e, o) || o.pendingItemId === e.item.id;
-      if (isPlatter(e.item)) h += platterCard("item:" + e.item.id, e.item, sub, fromPrice(e.item), dis);
-      else h += tileCard("item:" + e.item.id, e.item.imageUrl || fallbackImg(e.item), clean(e.item.name), sub, fromPrice(e.item), dis);
+    more.forEach(function (e) {
+      var sub = e.item.soldOut ? "Sold out" : needsChoice(e.item) ? "Choose options" : isPlatter(e.item) && itemDesc(e.item) ? itemDesc(e.item) : "Tap to add";
+      h += tileCard("item:" + e.item.id, e.item.imageUrl || fallbackImg(e.item), clean(e.item.name), sub, fromPrice(e.item), !canOrder(e, o) || o.pendingItemId === e.item.id);
     });
     h += '</div></div>';
   } else h += '<div style="height:28px"></div>';
