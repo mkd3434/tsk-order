@@ -57,10 +57,13 @@
     } else if (name === "purchase") {
       var p = store("tsk-pending-order");
       var fresh = p && p.id && Date.now() - (p.ts || 0) < 6 * 3600 * 1000;
+      var last = store("tsk-last-order-ts") || 0;
+      // No checkout started on this browser since the last counted order: this is a reload of the confirmation page.
+      if (!fresh && Date.now() - last < 6 * 3600 * 1000) return;
       var tid = fresh ? p.id : "tsk-nostore-" + new Date().toISOString().slice(0, 16);
       var done = store("tsk-orders-counted") || [];
       if (done.indexOf(tid) >= 0) return;
-      if (!fresh) { try { if (sessionStorage.getItem("tsk-placed-counted")) return; sessionStorage.setItem("tsk-placed-counted", "1"); } catch (e) {} }
+      store("tsk-last-order-ts", Date.now());
       var value = fresh ? p.value : 0;
       var conv = { send_to: AW + "/" + ORDER_LABEL, currency: "NZD", transaction_id: tid };
       if (value > 0) conv.value = value;
