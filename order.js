@@ -163,6 +163,7 @@ function groupTitle(g) {
   var n = low(g.name);
   if (/salad/.test(n)) return "Choose your salads";
   if (/sauce/.test(n)) return "Choose your sauces";
+  if (/choose your dip/.test(n)) return "Choose your dip";
   if (/dip/.test(n)) return "Add a dip";
   if (/add ?ons/.test(n)) return "Extras";
   if (/sides/.test(n)) return "Sides & combos";
@@ -207,8 +208,10 @@ function cartPill(o) {
   if (!n) return "";
   return '<button data-act="cart" style="cursor:pointer;display:flex;align-items:center;gap:6px;background:' + YEL + ';border:2px solid #000;color:' + INK + ';font-family:inherit;font-weight:900;font-size:12px;padding:6px 10px;box-shadow:2px 2px 0 ' + RED + '">🛒 ' + n + ' · ' + esc(o.cart.subtotal || "") + '</button>';
 }
-var STOCK_IMG = [[/mezze/i, "https://images.unsplash.com/photo-1788795567489-22430aa94402?w=480&h=360&fit=crop&q=75"], [/wedges/i, "https://images.unsplash.com/photo-1565310022184-f23a884f29da?w=480&h=360&fit=crop&q=75"], [/spring ?roll/i, "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=480&h=360&fit=crop&q=75"]];
+var STOCK_IMG = [[/mezze/i, "https://images.unsplash.com/photo-1788795567489-22430aa94402?w=480&h=360&fit=crop&q=75"], [/wedges/i, "https://images.unsplash.com/photo-1565310022184-f23a884f29da?w=480&h=360&fit=crop&q=75"], [/spring ?roll/i, "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=480&h=360&fit=crop&q=75"], [/dip pot/i, "https://images.unsplash.com/photo-1591299177061-2151e53fcaea?w=480&h=360&fit=crop&crop=focalpoint&fp-x=0.56&fp-y=0.42&fp-z=1.5&q=75"]];
 function isPlatter(item) { return /mezze/i.test(item && item.name || ""); }
+function isDipPot(item) { return /dip pot/i.test(item && item.name || "") && item.modifierGroups.length > 0; }
+function showsDesc(item) { return isPlatter(item) || isDipPot(item); }
 function fallbackImg(item) { var n = item && item.name || ""; for (var i = 0; i < STOCK_IMG.length; i++) if (STOCK_IMG[i][0].test(n)) return STOCK_IMG[i][1]; return ""; }
 function itemDesc(item) { return clean(item && item.description || "").replace(/^\(\s*/, "").replace(/\s*\)$/, ""); }
 function tileCard(act, img, name, sub, price, disabled) {
@@ -256,7 +259,7 @@ function homeView(o) {
     h += '<div style="padding:26px 16px 28px"><div style="display:inline-block;background:' + YEL + ';transform:rotate(-1.5deg);padding:5px 14px 7px;box-shadow:4px 4px 0 #000"><h2 style="font-family:\'Permanent Marker\',cursive;color:' + INK + ';font-size:20px;margin:0">Sides &amp; snacks</h2></div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px">';
     more.forEach(function (e) {
-      var sub = e.item.soldOut ? "Sold out" : needsChoice(e.item) ? "Choose options" : isPlatter(e.item) && itemDesc(e.item) ? itemDesc(e.item) : "Tap to add";
+      var sub = e.item.soldOut ? "Sold out" : showsDesc(e.item) && itemDesc(e.item) ? itemDesc(e.item) : needsChoice(e.item) ? "Choose options" : "Tap to add";
       h += tileCard("item:" + e.item.id, e.item.imageUrl || fallbackImg(e.item), clean(e.item.name), sub, fromPrice(e.item), !canOrder(e, o) || o.pendingItemId === e.item.id);
     });
     h += '</div></div>';
@@ -426,10 +429,10 @@ function cartView(o) {
     }
     h += '</div>';
     if (sub > 0 && sub < FREE_AT) h += '<div style="margin-top:14px;background:#FFF8E2;border:2px solid #000;padding:11px 12px"><div style="font-size:12.5px;font-weight:800">Add ' + money(Math.round((FREE_AT - sub) * 100) / 100) + ' more for FREE garlic bread 🧄</div><div style="height:10px;background:#fff;border:2px solid #000;margin-top:7px;overflow:hidden"><div style="height:100%;width:' + Math.min(100, Math.round(sub / FREE_AT * 100)) + '%;background:' + RED + '"></div></div></div>';
-    var ups = allItems().filter(function (e) { return !usedIds()[e.item.id] && !needsChoice(e.item) && canOrder(e, o); });
+    var ups = allItems().filter(function (e) { return !usedIds()[e.item.id] && (!needsChoice(e.item) || isDipPot(e.item)) && canOrder(e, o); });
     if (ups.length) {
       h += '<div style="margin-top:20px"><div style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase">Add a side?</div><div style="display:flex;gap:9px;overflow-x:auto;margin-top:9px;padding-bottom:4px">' +
-        ups.map(function (e) { return '<button data-act="item:' + e.item.id + '"' + (o.pendingItemId === e.item.id || o.busy ? " disabled" : "") + ' style="cursor:pointer;flex:none;text-align:left;background:#fff;border:2.5px solid #000;box-shadow:3px 3px 0 #000;padding:9px 11px;font-family:inherit;color:' + INK + '"><div style="font-weight:900;font-size:12.5px">' + esc(clean(e.item.name)) + '</div>' + (isPlatter(e.item) && itemDesc(e.item) ? '<div style="font-size:10.5px;font-weight:600;color:' + GREY + ';margin-top:3px;max-width:200px;white-space:normal;line-height:1.3">' + esc(itemDesc(e.item)) + '</div>' : "") + '<div style="font-weight:900;font-size:12.5px;color:' + RED + ';margin-top:5px">+ ' + esc(fromPrice(e.item)) + '</div></button>'; }).join("") + '</div></div>';
+        ups.map(function (e) { return '<button data-act="item:' + e.item.id + '"' + (o.pendingItemId === e.item.id || o.busy ? " disabled" : "") + ' style="cursor:pointer;flex:none;text-align:left;background:#fff;border:2.5px solid #000;box-shadow:3px 3px 0 #000;padding:9px 11px;font-family:inherit;color:' + INK + '"><div style="font-weight:900;font-size:12.5px">' + esc(clean(e.item.name)) + '</div>' + (showsDesc(e.item) && itemDesc(e.item) ? '<div style="font-size:10.5px;font-weight:600;color:' + GREY + ';margin-top:3px;max-width:200px;white-space:normal;line-height:1.3">' + esc(itemDesc(e.item)) + '</div>' : "") + '<div style="font-weight:900;font-size:12.5px;color:' + RED + ';margin-top:5px">+ ' + esc(fromPrice(e.item)) + '</div></button>'; }).join("") + '</div></div>';
     }
     h += '<div style="margin-top:20px;border-top:3px solid #000;padding-top:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:' + GREY + '"><span>Subtotal</span><span>' + esc(c.subtotal) + '</span></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:' + GREY + '"><span>Pickup</span><span>$0</span></div>' +
