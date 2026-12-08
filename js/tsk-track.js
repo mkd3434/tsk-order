@@ -1,0 +1,93 @@
+/* Turkish Stars Kebab — site-wide tracking (8 Dec 2026).
+   Google Ads AW-658839925 (same tag as the Wix site) and Meta Pixel 537420637930799 (same pixel as the Wix site).
+   Conversions:
+     - TSK - Online order placed  -> AW-658839925/6M_uCNTgu-8cEPWylLoC  (fired once per checkout on /order?placed=1)
+     - TSK - Enquiry (contact form) -> AW-658839925/TILeCMm0vO8cEPWylLoC (fired on phone taps on /catering)
+   To add Google Analytics 4 later: put the G- ID in GA4 below. */
+(function () {
+  var AW = "AW-658839925";
+  var ORDER_LABEL = "6M_uCNTgu-8cEPWylLoC";
+  var LEAD_LABEL = "TILeCMm0vO8cEPWylLoC";
+  var GA4 = ""; // e.g. "G-XXXXXXXXXX"
+  var PIXEL = "537420637930799";
+
+  /* Google tag */
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+  window.gtag("js", new Date());
+  window.gtag("config", AW);
+  if (GA4) window.gtag("config", GA4);
+  var gs = document.createElement("script");
+  gs.async = true;
+  gs.src = "https://www.googletagmanager.com/gtag/js?id=" + AW;
+  document.head.appendChild(gs);
+
+  /* Meta Pixel */
+  if (!window.fbq) {
+    var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+    var fs = document.createElement("script");
+    fs.async = true;
+    fs.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.appendChild(fs);
+  }
+  window.fbq("init", PIXEL);
+  window.fbq("track", "PageView");
+
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function g() { try { window.gtag.apply(null, arguments); } catch (e) {} }
+  function f() { try { window.fbq.apply(null, arguments); } catch (e) {} }
+
+  /* Events the pages call: tskTrack(name, data) */
+  window.tskTrack = function (name, d) {
+    d = d || {};
+    if (name === "view_menu") {
+      g("event", "view_item_list", { item_list_name: "Menu" });
+      f("track", "ViewContent", { content_name: "Menu", content_type: "product_group" });
+    } else if (name === "add_to_cart") {
+      g("event", "add_to_cart", { currency: "NZD", value: d.value || 0, items: [{ item_name: d.name || "", price: d.value || 0, quantity: d.qty || 1 }] });
+      f("track", "AddToCart", { content_name: d.name || "", value: d.value || 0, currency: "NZD" });
+    } else if (name === "begin_checkout") {
+      var id = "tsk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      store("tsk-pending-order", { id: id, value: d.value || 0, items: d.items || 0, ts: Date.now() });
+      g("event", "begin_checkout", { currency: "NZD", value: d.value || 0 });
+      f("track", "InitiateCheckout", { value: d.value || 0, currency: "NZD", num_items: d.items || 0 }, { eventID: id + "-ic" });
+    } else if (name === "purchase") {
+      var p = store("tsk-pending-order");
+      var fresh = p && p.id && Date.now() - (p.ts || 0) < 6 * 3600 * 1000;
+      var tid = fresh ? p.id : "tsk-nostore-" + new Date().toISOString().slice(0, 16);
+      var done = store("tsk-orders-counted") || [];
+      if (done.indexOf(tid) >= 0) return;
+      if (!fresh) { try { if (sessionStorage.getItem("tsk-placed-counted")) return; sessionStorage.setItem("tsk-placed-counted", "1"); } catch (e) {} }
+      var value = fresh ? p.value : 0;
+      var conv = { send_to: AW + "/" + ORDER_LABEL, currency: "NZD", transaction_id: tid };
+      if (value > 0) conv.value = value;
+      g("event", "conversion", conv);
+      g("event", "purchase", { transaction_id: tid, currency: "NZD", value: value });
+      f("track", "Purchase", { value: value, currency: "NZD" }, { eventID: tid });
+      done.push(tid); store("tsk-orders-counted", done.slice(-20));
+      store("tsk-pending-order", null);
+    } else if (name === "phone") {
+      g("event", "phone_click", { page_path: location.pathname });
+      f("track", "Contact", { content_name: location.pathname });
+      if (/^\/catering/.test(location.pathname)) {
+        g("event", "conversion", { send_to: AW + "/" + LEAD_LABEL, value: 25, currency: "NZD" });
+        f("track", "Lead", { content_name: "Catering call", value: 25, currency: "NZD" });
+      }
+    } else if (name === "directions") {
+      g("event", "get_directions", { page_path: location.pathname });
+      f("track", "FindLocation");
+    }
+  };
+
+  /* Phone taps and map taps anywhere on the site */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (/^tel:/i.test(href)) window.tskTrack("phone");
+    else if (/maps\.google\.|google\.[a-z.]+\/maps|goo\.gl\/maps/i.test(href)) window.tskTrack("directions");
+  }, true);
+})();

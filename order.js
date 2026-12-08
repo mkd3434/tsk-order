@@ -1,5 +1,5 @@
 import { createMenuStore, needsSelection, initialSelection, toggleModifier, validateSelection, ruleLabel, itemPrice,
-  getOrderCartState, subscribeOrderCart, addOrderLine, updateOrderLineQuantity, removeLineFromOrder,
+  getOrderCartState, subscribeOrderCart, addOrderLine as wixAddOrderLine, updateOrderLineQuantity, removeLineFromOrder,
   chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes } from "/js/tsk-wix.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
@@ -50,6 +50,11 @@ var S = { screen: "home", b: null, combo: false, timeCode: "", err: "" };
 var app = $("#app");
 var placed = /[?&]placed=1/.test(location.search);
 if (placed) S.screen = "done";
+function track(name, d) { try { if (window.tskTrack) window.tskTrack(name, d); } catch (e) {} }
+track(placed ? "purchase" : "view_menu");
+function addOrderLine(item, ctx, qty, sel) {
+  return wixAddOrderLine(item, ctx, qty, sel).then(function (r) { track("add_to_cart", { name: clean(item && item.name), value: num(fromPrice(item)), qty: qty || 1 }); return r; });
+}
 
 function allItems() {
   var m = menus.getState(), out = [];
@@ -570,6 +575,7 @@ function onAct(act) {
     var times = pickupTimes(o), t = times.find(function (x) { return x.code === S.timeCode; }) || times[0];
     if (!t) return;
     try { sessionStorage.setItem("tsk-pickup", t.asap ? "In 15–20 min" : timeLabel(t, o.orderingStatus && o.orderingStatus.timeZone)); } catch (e) {}
+    track("begin_checkout", { value: num(o.cart && o.cart.subtotal), items: (o.cart && o.cart.itemCount) || 0 });
     chooseFulfillment({ type: "PICKUP", time: t }).then(goToOrderCheckout).catch(function () { render(); });
     return;
   }
