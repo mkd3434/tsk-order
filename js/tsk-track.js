@@ -3,7 +3,7 @@
    Conversions:
      - TSK - Online order placed  -> AW-658839925/6M_uCNTgu-8cEPWylLoC  (fired once per checkout on /order?placed=1)
      - TSK - Enquiry (contact form) -> AW-658839925/TILeCMm0vO8cEPWylLoC (fired on phone taps on /catering)
-   Google Analytics 4: G-KH8EEYJ7GN (account Mustafa 103800233). */
+   Google Analytics 4: G-KH8EEYJ7GN (account Mustafa 103800233). Klaviyo on-site: PUi3Kv. */
 (function () {
   var AW = "AW-658839925";
   var ORDER_LABEL = "6M_uCNTgu-8cEPWylLoC";
@@ -36,6 +36,26 @@
   window.fbq("init", PIXEL);
   window.fbq("track", "PageView");
 
+  /* Klaviyo on-site (company PUi3Kv, same account as the Wix site). Placed Order comes from the Wix–Klaviyo integration, not from here. */
+  var KLAVIYO = "PUi3Kv";
+  if (!window.klaviyo) {
+    window._klOnsite = window._klOnsite || [];
+    try {
+      window.klaviyo = new Proxy({}, { get: function (n, i) {
+        if (i === "push") return function () { window._klOnsite.push.apply(window._klOnsite, arguments); };
+        return function () {
+          var a = Array.prototype.slice.call(arguments), cb = typeof a[a.length - 1] === "function" ? a.pop() : undefined;
+          return new Promise(function (res) { window._klOnsite.push([i].concat(a, [function (r) { if (cb) cb(r); res(r); }])); });
+        };
+      } });
+    } catch (e) { window.klaviyo = []; window.klaviyo.push = function () { window._klOnsite.push.apply(window._klOnsite, arguments); }; }
+  }
+  var ks = document.createElement("script");
+  ks.async = true;
+  ks.src = "https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=" + KLAVIYO;
+  document.head.appendChild(ks);
+  function k(ev, props) { try { window.klaviyo.push(["track", ev, props]); } catch (e) {} }
+
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function g() { try { window.gtag.apply(null, arguments); } catch (e) {} }
   function f() { try { window.fbq.apply(null, arguments); } catch (e) {} }
@@ -49,11 +69,13 @@
     } else if (name === "add_to_cart") {
       g("event", "add_to_cart", { currency: "NZD", value: d.value || 0, items: [{ item_name: d.name || "", price: d.value || 0, quantity: d.qty || 1 }] });
       f("track", "AddToCart", { content_name: d.name || "", value: d.value || 0, currency: "NZD" });
+      k("Added to Cart", { $value: d.value || 0, AddedItemProductName: d.name || "", AddedItemQuantity: d.qty || 1 });
     } else if (name === "begin_checkout") {
       var id = "tsk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
       store("tsk-pending-order", { id: id, value: d.value || 0, items: d.items || 0, ts: Date.now() });
       g("event", "begin_checkout", { currency: "NZD", value: d.value || 0 });
       f("track", "InitiateCheckout", { value: d.value || 0, currency: "NZD", num_items: d.items || 0 }, { eventID: id + "-ic" });
+      k("Started Checkout", { $event_id: id, $value: d.value || 0, ItemCount: d.items || 0, CheckoutURL: "https://www.turkishstarskebab.nz/order" });
     } else if (name === "purchase") {
       var p = store("tsk-pending-order");
       var fresh = p && p.id && Date.now() - (p.ts || 0) < 6 * 3600 * 1000;
