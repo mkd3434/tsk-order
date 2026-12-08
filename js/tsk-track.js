@@ -101,6 +101,9 @@
         g("event", "conversion", { send_to: AW + "/" + LEAD_LABEL, value: 25, currency: "NZD" });
         f("track", "Lead", { content_name: "Catering call", value: 25, currency: "NZD" });
       }
+    } else if (name === "idea") {
+      g("event", "feedback_submitted", { page_path: location.pathname, source: d.where || "" });
+      f("trackCustom", "FeedbackSubmitted", { source: d.where || "" });
     } else if (name === "directions") {
       g("event", "get_directions", { page_path: location.pathname });
       f("track", "FindLocation");

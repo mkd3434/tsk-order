@@ -1,6 +1,7 @@
 import { createMenuStore, needsSelection, initialSelection, toggleModifier, validateSelection, ruleLabel, itemPrice,
   getOrderCartState, subscribeOrderCart, addOrderLine as wixAddOrderLine, updateOrderLineQuantity, removeLineFromOrder,
   chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes } from "/js/tsk-wix.js";
+import { sendIdea } from "/js/tsk-feedback.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
 var INK = "#141210", YEL = "#FFD400", RED = "#E5342A", GREY = "#5f5a52";
@@ -46,7 +47,7 @@ function plainCharge(md) { return md.additionalCharge ? "+" + money(Number(md.ad
 
 /* ---------- state ---------- */
 var menus = createMenuStore();
-var S = { screen: "home", b: null, combo: false, timeCode: "", err: "" };
+var S = { screen: "home", b: null, combo: false, timeCode: "", err: "", idea: "", ideaSent: false, ideaBusy: false, ideaErr: "" };
 var app = $("#app");
 var placed = /[?&]placed=1/.test(location.search);
 if (placed) S.screen = "done";
@@ -475,7 +476,18 @@ function doneView() {
     '<div style="font-size:13px;font-weight:600;color:#cfc9bf;margin-top:8px;line-height:1.45">We\'ve got your order. Your confirmation is on its way by email. Pick it up at 261d Fraser Street.</div>' +
     '<div style="margin-top:20px;display:flex;gap:10px"><a href="tel:075796390" style="flex:1;text-align:center;border:2.5px solid #fff;color:#fff;font-weight:900;font-size:13px;text-transform:uppercase;padding:13px 8px">Call shop</a>' +
     '<a href="https://maps.google.com/?q=261d+Fraser+Street+Tauranga" target="_blank" rel="noopener" style="flex:1;text-align:center;background:' + YEL + ';border:2.5px solid #000;color:' + INK + ';font-weight:900;font-size:13px;text-transform:uppercase;padding:13px 8px">Directions</a></div>' +
+    ideaCard() +
     '<button data-act="neworder" style="cursor:pointer;width:100%;margin-top:12px;background:none;border:0;color:#cfc9bf;font-family:inherit;font-weight:800;font-size:13px;text-decoration:underline;padding:10px">Back to home</button></div>';
+}
+function ideaCard() {
+  var h = '<div style="margin-top:24px;background:#fff;color:' + INK + ';border:3px solid #000;box-shadow:5px 5px 0 ' + YEL + ';padding:16px 16px 14px">' +
+    '<div style="display:inline-block;background:' + RED + ';transform:rotate(-1.5deg);padding:3px 10px 5px;box-shadow:3px 3px 0 #000"><span style="font-family:\'Permanent Marker\',cursive;color:#fff;font-size:17px">Help us get better</span></div>';
+  if (S.ideaSent) return h + '<div style="font-family:Anton,sans-serif;font-size:24px;text-transform:uppercase;line-height:1.05;margin-top:12px">Thank you!</div><div style="font-size:13px;font-weight:600;color:' + GREY + ';margin-top:4px;line-height:1.45">We read every answer. Your idea helps us decide what to cook next.</div></div>';
+  return h + '<div style="font-weight:900;font-size:15px;margin-top:12px;line-height:1.3">What\'s one thing you\'d love us to add or do better?</div>' +
+    '<textarea data-idea rows="3" maxlength="1000" placeholder="A dish, a deal, a time, anything…" style="display:block;width:100%;margin-top:10px;border:2.5px solid #000;padding:10px;font-family:inherit;font-size:14px;font-weight:600;resize:vertical;box-sizing:border-box;background:#FFFDF4;color:' + INK + '">' + esc(S.idea) + '</textarea>' +
+    (S.ideaErr ? '<div style="font-size:12px;font-weight:800;color:' + RED + ';margin-top:6px">' + esc(S.ideaErr) + '</div>' : '') +
+    '<button data-act="idea"' + (S.ideaBusy ? " disabled" : "") + ' style="cursor:pointer;width:100%;margin-top:10px;border:3px solid #000;background:' + YEL + ';color:' + INK + ';box-shadow:4px 4px 0 #000;font-family:inherit;font-weight:900;font-size:14px;text-transform:uppercase;padding:12px">' + (S.ideaBusy ? "Sending…" : "Send my idea") + '</button>' +
+    '<div style="font-size:11px;font-weight:600;color:' + GREY + ';margin-top:8px">Anonymous. Please don\'t include personal details.</div></div>';
 }
 function bottomBar(o) {
   var n = o.cart && o.cart.itemCount || 0;
@@ -569,6 +581,13 @@ function onAct(act) {
   if (cmd === "dec") { var q = Number(p[2]); (q > 1 ? updateOrderLineQuantity(p[1], q - 1) : removeLineFromOrder(p[1])).catch(function () {}); return; }
   if (cmd === "inc") { updateOrderLineQuantity(p[1], Number(p[2]) + 1).catch(function () {}); return; }
   if (cmd === "gbadd") { var gbe = gbEntry(); if (gbe && !gbLine(o.cart) && num(o.cart && o.cart.subtotal) >= FREE_AT) addOrderLine(gbe.item, gbe.ctx, 1).catch(function () {}); return; }
+  if (cmd === "idea") {
+    if (S.idea.trim().length < 2) { S.ideaErr = "Type your idea first."; render(); return; }
+    S.ideaBusy = true; S.ideaErr = ""; render();
+    sendIdea(S.idea, "order-confirmation").then(function () { S.ideaSent = true; }).catch(function () { S.ideaErr = "Couldn't send. Please try again."; })
+      .then(function () { S.ideaBusy = false; render(); });
+    return;
+  }
   if (cmd === "checkout") return go("checkout");
   if (cmd === "time") { S.timeCode = act.slice(5); render(); return; }
   if (cmd === "pay") {
@@ -640,6 +659,10 @@ app.addEventListener("click", function (e) {
   var el = e.target.closest("[data-act]");
   if (!el || el.disabled || !app.contains(el)) return;
   onAct(el.getAttribute("data-act"));
+});
+app.addEventListener("input", function (e) {
+  var el = e.target;
+  if (el && el.matches && el.matches("textarea[data-idea]")) { S.idea = el.value; if (S.ideaErr) S.ideaErr = ""; }
 });
 app.addEventListener("change", function (e) {
   var el = e.target;
