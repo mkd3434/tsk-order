@@ -1,6 +1,6 @@
 import { createMenuStore, needsSelection, initialSelection, toggleModifier, validateSelection, ruleLabel, itemPrice,
   getOrderCartState, subscribeOrderCart, addOrderLine as wixAddOrderLine, updateOrderLineQuantity, removeLineFromOrder,
-  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes, setCartNote } from "/js/tsk-wix.js?v=20261208h";
+  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes, setCartNote } from "/js/tsk-wix.js?v=20261208i";
 import { sendIdea } from "/js/tsk-feedback.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
@@ -52,6 +52,7 @@ try { S.note = sessionStorage.getItem("tsk-note") || ""; } catch (e) {}
 var app = $("#app");
 var placed = /[?&]placed=1/.test(location.search);
 if (placed) S.screen = "done";
+else if (/[?&]cart=1/.test(location.search)) S.screen = "cart";
 function track(name, d) { try { if (window.tskTrack) window.tskTrack(name, d); } catch (e) {} }
 track(placed ? "purchase" : "view_menu");
 function addOrderLine(item, ctx, qty, sel) {
