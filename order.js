@@ -201,6 +201,19 @@ function cartPill(o) {
   if (!n) return "";
   return '<button data-act="cart" style="cursor:pointer;display:flex;align-items:center;gap:6px;background:' + YEL + ';border:2px solid #000;color:' + INK + ';font-family:inherit;font-weight:900;font-size:12px;padding:6px 10px;box-shadow:2px 2px 0 ' + RED + '">🛒 ' + n + ' · ' + esc(o.cart.subtotal || "") + '</button>';
 }
+var SPRING_ROLL_IMG = "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=480&h=360&fit=crop&q=75";
+var MEZZE_PICS = [["/images/mezze-falafel.jpg", "Falafel & veggie fritter"], ["/images/mezze-dips.jpg", "Hummus & beetroot dip"], ["https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?w=400&h=400&fit=crop&q=75", "Spring rolls"]];
+function isPlatter(item) { return /mezze/i.test(item && item.name || ""); }
+function fallbackImg(item) { return /spring ?roll/i.test(item && item.name || "") ? SPRING_ROLL_IMG : ""; }
+function itemDesc(item) { return clean(item && item.description || "").replace(/^\(\s*/, "").replace(/\s*\)$/, ""); }
+function platterCard(act, item, sub, price, disabled) {
+  var desc = itemDesc(item);
+  return '<button data-act="' + act + '"' + (disabled ? " disabled" : "") + ' style="grid-column:1/-1;cursor:pointer;text-align:left;padding:0;background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:inherit;color:' + INK + ';overflow:hidden;display:flex;flex-direction:column' + (disabled ? ";opacity:.5;cursor:not-allowed" : "") + '">' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#000;border-bottom:3px solid #000">' + MEZZE_PICS.map(function (p) { return '<div style="position:relative;aspect-ratio:1/1;overflow:hidden;background:#7a4a26"><img src="' + esc(p[0]) + '" alt="' + esc(p[1]) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(20,18,16,.8);color:#fff;font-size:10px;font-weight:800;padding:3px 5px;line-height:1.2">' + esc(p[1]) + '</span></div>'; }).join("") + '</div>' +
+    '<div style="padding:10px 12px 12px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:Anton,sans-serif;font-size:19px;text-transform:uppercase;line-height:1">' + esc(clean(item.name)) + '</div>' + (price ? '<div style="font-size:14px;font-weight:900;color:' + RED + ';white-space:nowrap">' + esc(price) + '</div>' : "") + '</div>' +
+    (desc ? '<div style="font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.4">' + esc(desc) + '</div>' : "") +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span style="font-size:11px;font-weight:900;color:' + RED + ';text-transform:uppercase">' + esc(sub) + '</span><span style="font-size:10.5px;font-weight:600;color:' + GREY + '">Example photos</span></div></div></button>';
+}
 function tileCard(act, img, name, sub, price, disabled) {
   return '<button data-act="' + act + '"' + (disabled ? " disabled" : "") + ' style="cursor:pointer;text-align:left;padding:0;background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:inherit;color:' + INK + ';overflow:hidden;display:flex;flex-direction:column' + (disabled ? ";opacity:.5;cursor:not-allowed" : "") + '">' +
     '<div style="height:84px;width:100%;background:#7a4a26;border-bottom:3px solid #000;overflow:hidden">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' : "") + '</div>' +
@@ -245,8 +258,10 @@ function homeView(o) {
   if (more.length) {
     h += '<div style="padding:26px 16px 28px"><div style="display:inline-block;background:' + YEL + ';transform:rotate(-1.5deg);padding:5px 14px 7px;box-shadow:4px 4px 0 #000"><h2 style="font-family:\'Permanent Marker\',cursive;color:' + INK + ';font-size:20px;margin:0">Sides &amp; snacks</h2></div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px">';
-    more.forEach(function (e) {
-      h += tileCard("item:" + e.item.id, e.item.imageUrl, clean(e.item.name), e.item.soldOut ? "Sold out" : needsChoice(e.item) ? "Choose options" : "Tap to add", fromPrice(e.item), !canOrder(e, o) || o.pendingItemId === e.item.id);
+    more.slice().sort(function (x, y) { return (isPlatter(y.item) ? 1 : 0) - (isPlatter(x.item) ? 1 : 0); }).forEach(function (e) {
+      var sub = e.item.soldOut ? "Sold out" : needsChoice(e.item) ? "Choose options" : "Tap to add", dis = !canOrder(e, o) || o.pendingItemId === e.item.id;
+      if (isPlatter(e.item)) h += platterCard("item:" + e.item.id, e.item, sub, fromPrice(e.item), dis);
+      else h += tileCard("item:" + e.item.id, e.item.imageUrl || fallbackImg(e.item), clean(e.item.name), sub, fromPrice(e.item), dis);
     });
     h += '</div></div>';
   } else h += '<div style="height:28px"></div>';
@@ -418,7 +433,7 @@ function cartView(o) {
     var ups = allItems().filter(function (e) { return !usedIds()[e.item.id] && !needsChoice(e.item) && canOrder(e, o); });
     if (ups.length) {
       h += '<div style="margin-top:20px"><div style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase">Add a side?</div><div style="display:flex;gap:9px;overflow-x:auto;margin-top:9px;padding-bottom:4px">' +
-        ups.map(function (e) { return '<button data-act="item:' + e.item.id + '"' + (o.pendingItemId === e.item.id || o.busy ? " disabled" : "") + ' style="cursor:pointer;flex:none;text-align:left;background:#fff;border:2.5px solid #000;box-shadow:3px 3px 0 #000;padding:9px 11px;font-family:inherit;color:' + INK + '"><div style="font-weight:900;font-size:12.5px">' + esc(clean(e.item.name)) + '</div><div style="font-weight:900;font-size:12.5px;color:' + RED + ';margin-top:5px">+ ' + esc(fromPrice(e.item)) + '</div></button>'; }).join("") + '</div></div>';
+        ups.map(function (e) { return '<button data-act="item:' + e.item.id + '"' + (o.pendingItemId === e.item.id || o.busy ? " disabled" : "") + ' style="cursor:pointer;flex:none;text-align:left;background:#fff;border:2.5px solid #000;box-shadow:3px 3px 0 #000;padding:9px 11px;font-family:inherit;color:' + INK + '"><div style="font-weight:900;font-size:12.5px">' + esc(clean(e.item.name)) + '</div>' + (isPlatter(e.item) && itemDesc(e.item) ? '<div style="font-size:10.5px;font-weight:600;color:' + GREY + ';margin-top:3px;max-width:200px;white-space:normal;line-height:1.3">' + esc(itemDesc(e.item)) + '</div>' : "") + '<div style="font-weight:900;font-size:12.5px;color:' + RED + ';margin-top:5px">+ ' + esc(fromPrice(e.item)) + '</div></button>'; }).join("") + '</div></div>';
     }
     h += '<div style="margin-top:20px;border-top:3px solid #000;padding-top:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:' + GREY + '"><span>Subtotal</span><span>' + esc(c.subtotal) + '</span></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:' + GREY + '"><span>Pickup</span><span>$0</span></div>' +
