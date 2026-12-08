@@ -1,6 +1,6 @@
 import { createMenuStore, needsSelection, initialSelection, toggleModifier, validateSelection, ruleLabel, itemPrice,
   getOrderCartState, subscribeOrderCart, addOrderLine as wixAddOrderLine, updateOrderLineQuantity, removeLineFromOrder,
-  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes } from "/js/tsk-wix.js";
+  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes, setCartNote } from "/js/tsk-wix.js?v=20261208h";
 import { sendIdea } from "/js/tsk-feedback.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
@@ -47,7 +47,8 @@ function plainCharge(md) { return md.additionalCharge ? "+" + money(Number(md.ad
 
 /* ---------- state ---------- */
 var menus = createMenuStore();
-var S = { screen: "home", b: null, combo: false, timeCode: "", err: "", idea: "", ideaSent: false, ideaBusy: false, ideaErr: "" };
+var S = { screen: "home", b: null, combo: false, timeCode: "", err: "", idea: "", ideaSent: false, ideaBusy: false, ideaErr: "", note: "", noteSaved: false, paying: false };
+try { S.note = sessionStorage.getItem("tsk-note") || ""; } catch (e) {}
 var app = $("#app");
 var placed = /[?&]placed=1/.test(location.search);
 if (placed) S.screen = "done";
@@ -460,6 +461,9 @@ function checkoutView(o) {
   else if (times.length > 8) h += '<select data-time="1" aria-label="Pickup time" style="width:100%;border:2.5px solid #000;background:#fff;color:' + INK + ';font-family:inherit;font-weight:800;font-size:15px;padding:12px 10px">' + times.map(function (t) { return '<option value="' + esc(t.code) + '"' + (t.code === S.timeCode ? " selected" : "") + '>' + esc(timeLabel(t, tz)) + '</option>'; }).join("") + '</select>';
   else h += '<div style="display:flex;flex-wrap:wrap;gap:8px">' + times.map(function (t) { var on = t.code === S.timeCode; return '<button data-act="time:' + esc(t.code) + '" style="cursor:pointer;border:2.5px solid #000;background:' + (on ? INK : "#fff") + ';color:' + (on ? YEL : INK) + ';font-family:inherit;font-weight:800;font-size:13px;padding:9px 12px">' + esc(timeLabel(t, tz)) + '</button>'; }).join("") + '</div>';
   h += '<div style="font-size:12px;font-weight:600;color:' + GREY + ';margin-top:9px">261d Fraser Street, Tauranga · pickup only</div></div>';
+  h += '<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px"><span style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase">Special requests</span><span style="font-size:11.5px;font-weight:700;color:' + GREY + '">Optional</span></div>' +
+    '<textarea data-note="1" maxlength="500" rows="3" aria-label="Special requests" placeholder="Anything you\'d like us to know. No onions, extra sauce, cut in half, extra napkins…" style="width:100%;box-sizing:border-box;border:2.5px solid #000;background:#fff;color:' + INK + ';font-family:inherit;font-weight:600;font-size:15px;line-height:1.4;padding:11px 12px;resize:vertical">' + esc(S.note) + '</textarea>' +
+    '<div style="font-size:12px;font-weight:600;color:' + GREY + ';margin-top:7px;line-height:1.45">Allergies? Please also call us on <a href="tel:075796390" style="color:' + INK + ';font-weight:800;text-decoration:underline">07 579 6390</a>.</div></div>';
   h += '<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px"><span style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase">Your details &amp; payment</span><span style="font-size:11.5px;font-weight:700;color:' + GREY + '">No account needed</span></div>' +
     '<div style="display:flex;align-items:center;gap:11px;border:2.5px solid #000;background:#FFF8E2;padding:12px 13px"><span style="width:20px;height:20px;flex:none;border-radius:50%;border:2.5px solid #000;background:' + RED + '"></span><span style="flex:1;font-weight:800;font-size:14px">Card</span><span style="font-size:11.5px;font-weight:700;color:' + GREY + '">Visa · Mastercard</span></div>' +
     '<div style="font-size:12px;font-weight:600;color:' + GREY + ';margin-top:9px;line-height:1.45">Next you\'ll enter your name, mobile and card on our secure payment page.</div></div>';
@@ -509,7 +513,9 @@ function render(resetScroll) {
   else html = homeView(o) + bottomBar(o);
   var sc = app.querySelector(".scroll"), top = sc ? sc.scrollTop : 0;
   var key = S.screen + (S.b ? ":" + S.b.i : "");
+  var ae = document.activeElement, fk = ae && ae.hasAttribute ? (ae.hasAttribute("data-note") ? "data-note" : ae.hasAttribute("data-idea") ? "data-idea" : "") : "", ss = fk ? ae.selectionStart : 0, se = fk ? ae.selectionEnd : 0;
   app.innerHTML = html;
+  if (fk) { var ne = app.querySelector("[" + fk + "]"); if (ne) { try { ne.focus({ preventScroll: true }); ne.setSelectionRange(ss, se); } catch (e) {} } }
   var sc2 = app.querySelector(".scroll");
   if (sc2) sc2.scrollTop = (resetScroll || key !== lastKey) ? 0 : top;
   lastKey = key;
@@ -598,7 +604,11 @@ function onAct(act) {
     if (!t) return;
     try { sessionStorage.setItem("tsk-pickup", t.asap ? "In 15–20 min" : timeLabel(t, o.orderingStatus && o.orderingStatus.timeZone)); } catch (e) {}
     track("begin_checkout", { value: num(o.cart && o.cart.subtotal), items: (o.cart && o.cart.itemCount) || 0 });
-    chooseFulfillment({ type: "PICKUP", time: t }).then(goToOrderCheckout).catch(function () { render(); });
+    if (S.paying) return;
+    S.paying = true;
+    var note = S.note.trim();
+    var saveNote = note || S.noteSaved ? setCartNote(note).then(function () { S.noteSaved = !!note; }).catch(function () {}) : Promise.resolve();
+    saveNote.then(function () { return chooseFulfillment({ type: "PICKUP", time: t }); }).then(goToOrderCheckout).catch(function () { S.paying = false; render(); });
     return;
   }
   if (!b) return;
@@ -666,6 +676,7 @@ app.addEventListener("click", function (e) {
 app.addEventListener("input", function (e) {
   var el = e.target;
   if (el && el.matches && el.matches("textarea[data-idea]")) { S.idea = el.value; if (S.ideaErr) S.ideaErr = ""; }
+  if (el && el.matches && el.matches("textarea[data-note]")) { S.note = el.value; try { sessionStorage.setItem("tsk-note", el.value); } catch (e2) {} }
 });
 app.addEventListener("change", function (e) {
   var el = e.target;
