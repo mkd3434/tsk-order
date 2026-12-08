@@ -3,12 +3,12 @@
    Conversions:
      - TSK - Online order placed  -> AW-658839925/6M_uCNTgu-8cEPWylLoC  (fired once per checkout on /order?placed=1)
      - TSK - Enquiry (contact form) -> AW-658839925/TILeCMm0vO8cEPWylLoC (fired on phone taps on /catering)
-   To add Google Analytics 4 later: put the G- ID in GA4 below. */
+   Google Analytics 4: G-KH8EEYJ7GN (account Mustafa 103800233). */
 (function () {
   var AW = "AW-658839925";
   var ORDER_LABEL = "6M_uCNTgu-8cEPWylLoC";
   var LEAD_LABEL = "TILeCMm0vO8cEPWylLoC";
-  var GA4 = ""; // e.g. "G-XXXXXXXXXX"
+  var GA4 = "G-KH8EEYJ7GN"; // GA4 property "Turkish Stars Kebab - Website", stream "TSK website" (8 Dec 2026)
   var PIXEL = "537420637930799";
 
   /* Google tag */
