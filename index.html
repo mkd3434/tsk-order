@@ -19,6 +19,8 @@
   .hdr-name{white-space:nowrap}
   @media (max-width:560px){.hdr-status{display:none!important}.hdr-name{font-size:17px!important}}
   @media (max-width:560px){.hdr-logo{height:40px!important}}
+  @media (max-width:560px){.cs-long{display:none}.hdr-cater{padding:8px 10px!important;font-size:12px!important}.hdr-order{padding:9px 11px!important;font-size:12px!important}}
+  @media (max-width:400px){.hdr-halal{display:none!important}}
   .meal-card,.hh-card{transition:transform .12s ease,box-shadow .12s ease}
   .meal-card:hover,.hh-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000!important;color:inherit}
   .hh-card:hover{color:#fff}
@@ -33,14 +35,17 @@
 
 <div style="font-family:Archivo,system-ui,sans-serif;color:#141210;background:#FFFDF4;overflow-x:hidden">
 
+  <a href="/catering" style="display:block;background:#FFD400;color:#141210;border-bottom:3px solid #000;text-align:center;font-weight:800;font-size:14px;line-height:1.35;padding:9px 14px"><span aria-hidden="true">🍽️</span> <span style="font-weight:900;text-transform:uppercase">Catering &amp; group orders</span><span class="cs-long"> · halal food for 20 to 100+ people</span> · <span style="font-weight:900;text-decoration:underline">See catering →</span></a>
+
   <header style="position:sticky;top:0;z-index:50;background:#141210;border-bottom:4px solid #FFD400">
     <div style="max-width:1200px;margin:0 auto;padding:10px clamp(14px,4vw,36px);display:flex;align-items:center;gap:16px">
       <a href="#" style="display:flex;align-items:center;gap:9px;margin-right:auto">
         <img class="hdr-logo" src="https://static.wixstatic.com/media/65fc69_0b033f8136574e67a63041bafe9e9be5~mv2.png" alt="Turkish Stars Kebab" width="116" height="48" style="height:48px;width:auto;display:block">
-        <span style="border:2px solid #FFD400;color:#FFD400;font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span>
+        <span class="hdr-halal" style="border:2px solid #FFD400;color:#FFD400;font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span>
       </a>
       <span class="hdr-status" style="display:flex;align-items:center;gap:7px;color:#cfc9bf;font-size:12.5px;font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:#3fbf62" id="tsk-open-dot"></span><span id="tsk-open-line">Open</span></span>
-      <a href="/order" style="background:#FFD400;color:#141210;font-weight:900;font-size:13px;text-transform:uppercase;padding:10px 16px;border:2px solid #000;box-shadow:3px 3px 0 #E5342A">Order pickup</a>
+      <a href="/catering" class="hdr-cater" style="color:#FFD400;font-weight:900;font-size:13px;text-transform:uppercase;padding:10px 14px;border:2px solid #FFD400;white-space:nowrap">Catering</a>
+      <a href="/order" class="hdr-order" style="background:#FFD400;color:#141210;font-weight:900;font-size:13px;text-transform:uppercase;padding:10px 16px;border:2px solid #000;box-shadow:3px 3px 0 #E5342A;white-space:nowrap">Order pickup</a>
     </div>
   </header>
 
@@ -75,6 +80,18 @@
       <span>★ 100% HALAL ★ HAPPY HOUR $22 · 11–5 ★ FREE GARLIC BREAD ON $60+ ★ READY IN 15–20 MIN ★&nbsp;</span>
     </div>
   </div>
+
+  <!-- CATERING -->
+  <section style="background:#141210;border-bottom:3px solid #000">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <div style="font-family:'Permanent Marker',cursive;color:#FFD400;font-size:clamp(26px,4vw,40px)">Feeding a group?</div>
+        <div style="font-weight:700;font-size:16px;margin-top:4px;color:#fff">Halal catering for 20 to 100+ people, at the same prices as our menu. Pickup from Fraser Cove.</div>
+        <div style="font-weight:700;font-size:14px;margin-top:6px;color:#cfc9bf"><span style="color:#FFD400">★</span> We've done many catering and group orders for <span style="color:#FFD400">Trimax</span>.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px"><a href="/catering" style="background:#FFD400;color:#141210;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 26px;border:3px solid #000;box-shadow:5px 5px 0 #E5342A">See catering →</a><a href="tel:075796390" style="color:#fff;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 22px;border:3px solid #fff">Call 07 579 6390</a></div>
+    </div>
+  </section>
 
   <!-- ORDER DIRECT -->
   <section id="meals" style="max-width:1200px;margin:0 auto;padding:clamp(48px,6vw,84px) clamp(16px,4vw,40px)">
@@ -146,18 +163,6 @@
         <div style="font-weight:700;font-size:16px;margin-top:4px">Small kebab + chips + small drink for $22. Tuesday to Sunday.</div>
       </div>
       <a href="/order?start=happy" style="background:#141210;color:#FFD400;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 26px;border:3px solid #000;box-shadow:5px 5px 0 #E5342A">Order now</a>
-    </div>
-  </section>
-
-  <!-- CATERING -->
-  <section style="background:#141210;border-bottom:3px solid #000">
-    <div style="max-width:1200px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-      <div>
-        <div style="font-family:'Permanent Marker',cursive;color:#FFD400;font-size:clamp(26px,4vw,40px)">Feeding a group?</div>
-        <div style="font-weight:700;font-size:16px;margin-top:4px;color:#fff">Halal catering for 20 to 100+ people, at the same prices as our menu. Pickup from Fraser Cove.</div>
-        <div style="font-weight:700;font-size:14px;margin-top:6px;color:#cfc9bf"><span style="color:#FFD400">★</span> We've done many catering and group orders for <span style="color:#FFD400">Trimax</span>.</div>
-      </div>
-      <a href="/catering" style="background:#FFD400;color:#141210;font-weight:900;font-size:15px;text-transform:uppercase;padding:15px 26px;border:3px solid #000;box-shadow:5px 5px 0 #E5342A">Catering →</a>
     </div>
   </section>
 
