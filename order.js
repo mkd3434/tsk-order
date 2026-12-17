@@ -336,6 +336,7 @@ function buildView(o) {
         var dot = dots[low(md.name)] || (/^no /i.test(clean(md.name)) ? "#d9d4cc" : /all/i.test(md.name) ? "linear-gradient(90deg,#7cc35a,#f08a24,#8a3b8f)" : "#fff");
         return chipButton("mod:" + g.id + ":" + md.key, on, dot, clean(md.name) + (md.inStock ? "" : " · sold out"), on ? "✓" : "+", full || !md.inStock);
       }).join("") + '</div>';
+      if (/salad/i.test(g.name)) body = '<div style="font-size:13px;font-weight:800;color:' + INK + ';background:#FFF3B0;border:2px solid ' + INK + ';padding:8px 11px;margin:0 0 12px">Don\'t pick any and we\'ll add all salads.</div>' + body;
       var xs = /sauce/i.test(g.name) ? extraSauces(it) : null;
       if (xs) {
         var xsel = b.sel.modifiers[xs.g.id] || [], xOn = xs.mods.some(function (md) { return xsel.indexOf(md.key) >= 0; });
