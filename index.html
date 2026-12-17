@@ -64,6 +64,7 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:22px;margin-top:28px;color:#cfc9bf;font-size:13px;font-weight:700">
           <span><span id="tsk-hero-time"></span></span>
+          <span id="tsk-holiday" style="color:#FFD400">Holiday hours: closed Christmas Day (Fri 25 Dec) only · open as usual every other day</span>
         </div>
       </div>
       <div style="position:relative;justify-self:center;width:min(440px,100%)">
@@ -172,7 +173,7 @@
       <div style="display:inline-block;background:#E5342A;transform:rotate(-1.4deg);padding:8px 18px 10px;box-shadow:5px 5px 0 #000"><h2 style="font-family:'Permanent Marker',cursive;color:#fff;font-size:clamp(24px,3.6vw,38px);margin:0">Pick up at Fraser St</h2></div>
       <div style="display:flex;flex-direction:column;gap:0;margin-top:24px">
         <div style="display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:2px solid #141210"><span style="font-weight:900;text-transform:uppercase;font-size:14px">Address</span><span style="font-weight:600;font-size:14px;text-align:right">261d Fraser Street, Tauranga 3112</span></div>
-        <div style="display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:2px solid #141210"><span style="font-weight:900;text-transform:uppercase;font-size:14px">Hours</span><span style="font-weight:600;font-size:14px;text-align:right">Tue – Sun · 11am – 9pm · closed Mondays<br/>Online orders until 8:45pm</span></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:2px solid #141210"><span style="font-weight:900;text-transform:uppercase;font-size:14px">Hours</span><span style="font-weight:600;font-size:14px;text-align:right">Tue – Sun · 11am – 9pm · closed Mondays<br/>Online orders until 8:45pm<br/><span id="tsk-holiday-row">Holidays: closed Christmas Day (Fri 25 Dec) only. Open as usual every other day.</span></span></div>
         <div style="display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:2px solid #141210"><span style="font-weight:900;text-transform:uppercase;font-size:14px">Phone</span><a href="tel:075796390" style="font-weight:700;font-size:14px">07 579 6390</a></div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
@@ -197,18 +198,25 @@
 (function(){
   function vals(){
     // Tue–Sun 11am–9pm, closed Mondays; online orders close 8:45pm; orders take 15–20 min
+    // Holiday closures (Mustafa, 18 Dec 2026): closed Christmas Day only, every other holiday as usual
+    const HOLIDAY = { '2026-12-25': 'Christmas Day' };
+    const key = (x) => x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0');
+    const shut = (x) => x.getDay() === 1 || !!HOLIDAY[key(x)];
     const now = new Date(), m = now.getHours()*60 + now.getMinutes(), DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    const open = now.getDay() !== 1 && m >= 660 && m < 1245;
+    const open = !shut(now) && m >= 660 && m < 1245;
     if (open) return { openLine: 'Open · ready in 15–20 min', openDot: '#3fbf62', heroTime: 'Open now · ready in 15–20 min' };
     let d = new Date(now); d.setHours(11, 0, 0, 0);
-    if (d <= now || d.getDay() === 1) { do { d.setDate(d.getDate() + 1); } while (d.getDay() === 1); }
+    if (d <= now || shut(d)) { do { d.setDate(d.getDate() + 1); } while (shut(d)); }
     const when = d.toDateString() === now.toDateString() ? 'today' : DAYN[d.getDay()];
-    return { openLine: 'Closed · opens ' + when + ' 11am', openDot: '#E5342A', heroTime: 'Closed now · opens ' + when + ' 11am' };
+    const why = HOLIDAY[key(now)] ? 'Closed for ' + HOLIDAY[key(now)] : 'Closed now';
+    return { openLine: 'Closed · opens ' + when + ' 11am', openDot: '#E5342A', heroTime: why + ' · opens ' + when + ' 11am' };
   }
   var v = vals();
   var l = document.getElementById('tsk-open-line'); if (l) l.textContent = v.openLine;
   var d = document.getElementById('tsk-open-dot'); if (d) d.style.background = v.openDot;
   var h = document.getElementById('tsk-hero-time'); if (h) h.textContent = v.heroTime;
+  // holiday notes come down by themselves after the Christmas–New Year period
+  if (new Date() >= new Date(2027, 0, 5)) ['tsk-holiday','tsk-holiday-row'].forEach(function(id){ var e = document.getElementById(id); if (e) e.remove(); });
 })();
 </script>
 </body>
