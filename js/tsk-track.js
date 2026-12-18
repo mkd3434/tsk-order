@@ -4,6 +4,21 @@
      - TSK - Online order placed  -> AW-658839925/6M_uCNTgu-8cEPWylLoC  (fired once per checkout on /order?placed=1)
      - TSK - Enquiry (contact form) -> AW-658839925/TILeCMm0vO8cEPWylLoC (fired on phone taps on /catering)
    Google Analytics 4: G-KH8EEYJ7GN (account Mustafa 103800233). Klaviyo on-site: PUi3Kv. */
+/* Privacy (19 Dec 2026): Wix can append order, cart or checkout handles to the return URLs (/order?placed=1 etc.).
+   Drop every query parameter that isn't on this list before Google, Meta or Klaviyo read the page address,
+   so no order handle is ever sent to a third party or kept in history. */
+(function () {
+  try {
+    var keep = /^(placed|cart|start|utm_[a-z_]+|gclid|gbraid|wbraid|gad_source|gad_campaignid|fbclid|msclkid|ttclid)$/i;
+    var src = new URLSearchParams(location.search), out = new URLSearchParams(), dropped = false;
+    src.forEach(function (v, k) { if (keep.test(k)) out.append(k, v); else dropped = true; });
+    if (dropped) {
+      var q = out.toString();
+      history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    }
+  } catch (e) {}
+})();
+
 (function () {
   var AW = "AW-658839925";
   var ORDER_LABEL = "6M_uCNTgu-8cEPWylLoC";
