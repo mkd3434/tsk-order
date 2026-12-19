@@ -84,7 +84,10 @@ function fromPrice(item) {
     return (item.variants.length > 1 ? "from " : "") + money(Number(c.priceAmount));
   }
   var base = Number(item.priceAmount || 0);
-  if (base > 0) return money(base);
+  if (base > 0) {
+    var extra = item.modifierGroups.some(function (g) { return !/add ?ons|sides/i.test(g.name) && g.modifiers.some(function (md) { return Number(md.additionalChargeAmount) > 0; }); });
+    return (extra ? "from " : "") + money(base);
+  }
   var min = 0;
   item.modifierGroups.forEach(function (g) {
     if (/add ?ons|sides/i.test(g.name)) return;
@@ -315,14 +318,14 @@ function buildView(o) {
     stTitle = "Pick your pizza"; hint = "Choose 1";
     body = st.groups.map(function (g) {
       var min = g.modifiers.reduce(function (a, md) { var p = Number(md.additionalChargeAmount); return !a || p < a ? p : a; }, 0);
-      return optButton("pz:" + g.id, b.pizzaGroup && b.pizzaGroup.id === g.id, false, title(g.name), PIZZA_DESC[low(g.name)] || clean(g.modifiers[0] && g.modifiers[0].name), (g.modifiers.length > 1 ? "from " : "") + money(min));
+      return optButton("pz:" + g.id, b.pizzaGroup && b.pizzaGroup.id === g.id, false, title(g.name), PIZZA_DESC[low(g.name)] || clean(g.modifiers[0] && g.modifiers[0].name), (g.modifiers.length > 1 ? "from " : "") + money(Number(it.priceAmount || 0) + min));
     }).join("");
   } else if (st.kind === "psize") {
     stTitle = "Pick a size"; hint = "Choose 1";
     var ps = pizzaSizes(b);
     body = ps.map(function (md, i) {
       var lbl = ps.length === 2 ? (i === 0 ? "Small 10\"" : "Large 12\"") : clean(md.name);
-      return optButton("pzs:" + md.key, selected(b, b.pizzaGroup, md.key), false, lbl, "", money(Number(md.additionalChargeAmount)));
+      return optButton("pzs:" + md.key, selected(b, b.pizzaGroup, md.key), false, lbl, "", money(Number(it.priceAmount || 0) + Number(md.additionalChargeAmount)));
     }).join("");
   } else {
     var g = st.g, chip = isChipGroup(g), max = g.maxSelections, count = (b.sel.modifiers[g.id] || []).length;
@@ -358,7 +361,8 @@ function buildView(o) {
       mods.forEach(function (md) {
         if (headed) { var hd = extrasHeader(md); if (hd !== lastHeader) { lastHeader = hd; list += '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span style="font-family:\'Permanent Marker\',cursive;font-size:18px;color:' + RED + '">' + esc(hd) + '</span><span style="flex:1;height:2px;background:' + INK + '"></span></div>'; } }
         var on = selected(b, g, md.key), full = !on && !g.singleSelect && max && count >= max;
-        var priceTxt = (st.pick1 || (!Number(it.priceAmount || 0) && !it.variants.length && !isAddonGroup(g))) && md.additionalCharge ? money(Number(md.additionalChargeAmount)) : plainCharge(md);
+        var baseP = Number(it.priceAmount || 0), fullP = baseP + Number(md.additionalChargeAmount || 0);
+        var priceTxt = (st.pick1 || (!baseP && !it.variants.length && !isAddonGroup(g))) && fullP > 0 ? money(fullP) : plainCharge(md);
         var btn = optButton("mod:" + g.id + ":" + md.key, on, !g.singleSelect && !st.pick1, clean(md.name), md.inStock ? "" : "Sold out", priceTxt);
         if (full || !md.inStock) btn = btn.replace("<button ", "<button disabled ").replace("cursor:pointer;", "cursor:not-allowed;opacity:.45;");
         list += btn;
