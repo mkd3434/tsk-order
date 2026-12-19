@@ -25,6 +25,19 @@
   } catch (e) {}
 })();
 
+/* Clickjacking guard (scan #22, 19 Dec 2026): GitHub Pages can't send X-Frame-Options or CSP frame-ancestors,
+   so if another site puts our page in a frame, hide it and try to break out to the real page. */
+(function () {
+  try {
+    if (window.top !== window.self) {
+      document.documentElement.style.visibility = "hidden";
+      window.top.location.replace(window.self.location.href);
+    }
+  } catch (e) {
+    document.documentElement.style.visibility = "hidden";
+  }
+})();
+
 (function () {
   var AW = "AW-658839925";
   var ORDER_LABEL = "6M_uCNTgu-8cEPWylLoC";
