@@ -1,6 +1,6 @@
 import { createMenuStore, needsSelection, initialSelection, toggleModifier, validateSelection, ruleLabel, itemPrice,
   getOrderCartState, subscribeOrderCart, addOrderLine as wixAddOrderLine, updateOrderLineQuantity, removeLineFromOrder,
-  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes, setCartNote } from "/js/tsk-wix.js?v=20261208i";
+  chooseFulfillment, goToOrderCheckout, loadFulfillmentTimes, setCartNote } from "/js/tsk-wix.js?v=20261219t";
 import { sendIdea } from "/js/tsk-feedback.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
