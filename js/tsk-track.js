@@ -9,9 +9,15 @@
    so no order handle is ever sent to a third party or kept in history. */
 (function () {
   try {
-    var keep = /^(placed|cart|start|utm_[a-z_]+|gclid|gbraid|wbraid|gad_source|gad_campaignid|fbclid|msclkid|ttclid)$/i;
+    // placed/cart may only be "1" and start a short word, so an ID can't ride along in them.
+    var exact = { placed: /^1$/, cart: /^1$/, start: /^[a-z]{1,20}$/ };
+    var keep = /^(utm_[a-z_]+|gclid|gbraid|wbraid|gad_source|gad_campaignid|fbclid|msclkid|ttclid)$/i;
+    var uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
     var src = new URLSearchParams(location.search), out = new URLSearchParams(), dropped = false;
-    src.forEach(function (v, k) { if (keep.test(k)) out.append(k, v); else dropped = true; });
+    src.forEach(function (v, k) {
+      var ok = exact[k] ? exact[k].test(v) : (keep.test(k) && !uuid.test(v));
+      if (ok) out.append(k, v); else dropped = true;
+    });
     if (dropped) {
       var q = out.toString();
       history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);
