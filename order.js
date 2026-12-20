@@ -4,7 +4,7 @@ import { createMenuStore, needsSelection, initialSelection, toggleModifier, vali
 import { sendIdea } from "/js/tsk-feedback.js";
 
 /* ---------- design tokens (Order App v3) ---------- */
-var INK = "#141210", YEL = "#FFD400", RED = "#E5342A", GREY = "#5f5a52";
+var INK = "#141210", YEL = "#FFD400", RED = "#D92F25", GREY = "#5f5a52";
 var SALAD_DOTS = { "lettuce": "#7cc35a", "carrot": "#f08a24", "red cabbage": "#8a3b8f", "tabouli": "#4f9a3a", "red onion": "#c45a9a" };
 var SAUCE_DOTS = { "mint": "#9fd88f", "satay": "#b77a3c", "bbq": "#6b2414", "mayo": "#fff3c4", "avocado": "#a8c94a", "avocado mayo": "#a8c94a",
   "garlic yoghurt": "#ffffff", "yoghurt garlic": "#ffffff", "aioli": "#f7e08a", "garlic aioli": "#f7e08a", "sweet chilli": "#ff7a3d", "hot chilli": "#d81e10", "tomato": "#e0402a" };
@@ -47,6 +47,10 @@ function plainCharge(md) { return md.additionalCharge ? "+" + money(Number(md.ad
 
 /* ---------- state ---------- */
 var menus = createMenuStore();
+// Returning visitors: show the menu saved from their last visit at once, then swap in the live menu when Wix answers
+var MENU_CACHE_KEY = "tsk-menu-cache-v1", cachedMenus = null;
+try { var mc0 = JSON.parse(localStorage.getItem(MENU_CACHE_KEY) || "null"); if (mc0 && mc0.m && mc0.m.length && Date.now() - mc0.t < 7 * 86400000) cachedMenus = mc0.m; } catch (e) {}
+function menuState() { var s = menus.getState(); if (s.menus === null && !s.error && cachedMenus) return { menus: cachedMenus, error: null, cached: true }; return s; }
 var S = { screen: "home", b: null, combo: false, timeCode: "", err: "", idea: "", ideaSent: false, ideaBusy: false, ideaErr: "", note: "", noteSaved: false, paying: false };
 try { S.note = sessionStorage.getItem("tsk-note") || ""; } catch (e) {}
 var app = $("#app");
@@ -60,7 +64,7 @@ function addOrderLine(item, ctx, qty, sel) {
 }
 
 function allItems() {
-  var m = menus.getState(), out = [];
+  var m = menuState(), out = [];
   (m.menus || []).forEach(function (menu) {
     menu.sections.forEach(function (sec) {
       sec.items.forEach(function (it) { out.push({ item: it, ctx: { menuId: menu.id, sectionId: sec.id }, money: menu.money }); });
@@ -233,7 +237,7 @@ function tileCard(act, img, name, sub, price, disabled) {
     (price ? '<div style="font-size:12px;font-weight:900;color:' + RED + ';margin-top:5px">' + esc(price) + '</div>' : "") + '</div></button>';
 }
 function homeView(o) {
-  var m = menus.getState(), st = statusInfo(o), h = "";
+  var m = menuState(), st = statusInfo(o), h = "";
   h += '<div class="scroll" style="flex:1;overflow-y:auto;overflow-x:hidden">';
   h += '<div style="background:' + INK + ';padding:22px clamp(18px,4vw,40px) 26px;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:radial-gradient(circle at 92% 8%,rgba(229,52,42,.55),transparent 55%)"></div>' +
     '<div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px"><a href="/" style="display:flex;align-items:center;gap:8px"><img src="https://static.wixstatic.com/media/65fc69_0b033f8136574e67a63041bafe9e9be5~mv2.png" alt="Turkish Stars Kebab" width="96" height="40" style="height:40px;width:auto;display:block"><span style="border:2px solid ' + YEL + ';color:' + YEL + ';font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;text-transform:uppercase">100% Halal</span></a>' + cartPill(o) + '</div>' +
@@ -550,7 +554,11 @@ function tryStart() {
   if (k === "happy") return onAct("happy");
   for (var i = 0; i < TILES.length; i++) if (TILES[i].key === k) return onAct("tile:" + i);
 }
-menus.subscribe(function () { render(); tryStart(); });
+menus.subscribe(function () {
+  var ls = menus.getState();
+  if (ls.menus && ls.menus.length) { cachedMenus = null; try { localStorage.setItem(MENU_CACHE_KEY, JSON.stringify({ t: Date.now(), m: ls.menus })); } catch (e) {} }
+  render(); tryStart();
+});
 var dayTries = 0, gbFixing = false, slotDay = "";
 function dayKey(n, tz) {
   var d = new Date(Date.now() + n * 86400000);
