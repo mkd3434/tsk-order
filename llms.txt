@@ -4,22 +4,28 @@
 > Kebabs, meat on chips or rice, salads, pasta, pizza, calzone and sides. Order online for pickup,
 > usually ready in 15–20 minutes.
 
+## Pages
+- [Home](https://www.turkishstarskebab.nz/): what we make, deals, hours, location and common questions
+- [Order online](https://www.turkishstarskebab.nz/order): full menu with live prices, pickup ordering
+- [Catering](https://www.turkishstarskebab.nz/catering): halal catering for groups of 20 to 100+
+- [Holiday hours](https://www.turkishstarskebab.nz/holidays): opening days over the holidays
+
 ## Hours
 Tuesday to Sunday, 11am–9pm. Closed Mondays. Online orders close at 8:45pm.
 Holiday hours 2026/27: open Monday 21 December 2026 (one-off), 11am–9pm. Closed Christmas Day (25 December).
 Open Boxing Day, New Year's Day and Waitangi Day (Saturday 6 February 2027), 11am–9pm.
-Current holiday hours: https://www.turkishstarskebab.nz/holidays
+Current holiday hours: [Holiday hours](https://www.turkishstarskebab.nz/holidays)
 
 ## Contact
 Phone: 07 579 6390 (+64 7 579 6390)
 Address: 261D Fraser Street, Fraser Cove, Tauranga 3112, New Zealand
-Map: https://maps.google.com/?q=261d+Fraser+Street+Tauranga
-Facebook: https://www.facebook.com/TurkishStarskebabs/
-Instagram: https://www.instagram.com/turkishstarskebab/
+Map: [Google Maps](https://maps.google.com/?q=261d+Fraser+Street+Tauranga)
+Facebook: [TurkishStarskebabs](https://www.facebook.com/TurkishStarskebabs/)
+Instagram: [@turkishstarskebab](https://www.instagram.com/turkishstarskebab/)
 
 ## Ordering
-- Order online for pickup: https://www.turkishstarskebab.nz/order (pay by card at checkout)
-- Delivery: through Uber Eats (https://tinyurl.com/jxzutmvx)
+- [Order online for pickup](https://www.turkishstarskebab.nz/order): pay by card at checkout
+- [Delivery through Uber Eats](https://tinyurl.com/jxzutmvx)
 - Phone orders: 07 579 6390
 
 ## Deals
@@ -27,9 +33,9 @@ Instagram: https://www.instagram.com/turkishstarskebab/
 - Free garlic bread with online orders of $60 or more.
 
 ## Catering
-Halal catering for groups of 20 to 100+ at the same prices as the menu, picked up from Fraser Cove: https://www.turkishstarskebab.nz/catering
+Halal catering for groups of 20 to 100+ at the same prices as the menu, picked up from Fraser Cove: [Catering](https://www.turkishstarskebab.nz/catering)
 
-## Menu and prices (NZD, as of 20 December 2026; live prices at https://www.turkishstarskebab.nz/order)
+## Menu and prices (NZD, as of 20 December 2026; live prices at [https://www.turkishstarskebab.nz/order](https://www.turkishstarskebab.nz/order))
 ### Meals
 - Kebab: Small $18 · Large $20 · Combination $25 (Chicken, lamb, mixed, falafel or veggie fritter, with your choice of salads and sauces)
 - Meat on chips: Small $21 · Large $24 · Combination $28 (Your choice of meat, salads and sauces on chips)
