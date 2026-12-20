@@ -493,6 +493,10 @@ function doneView() {
     '<div style="font-size:13px;font-weight:600;color:#cfc9bf;margin-top:8px;line-height:1.45">We\'ve got your order. Your confirmation is on its way by email. Pick it up at 261d Fraser Street.</div>' +
     '<div style="margin-top:20px;display:flex;gap:10px"><a href="tel:075796390" style="flex:1;text-align:center;border:2.5px solid #fff;color:#fff;font-weight:900;font-size:13px;text-transform:uppercase;padding:13px 8px">Call shop</a>' +
     '<a href="https://maps.google.com/?q=261d+Fraser+Street+Tauranga" target="_blank" rel="noopener" style="flex:1;text-align:center;background:' + YEL + ';border:2.5px solid #000;color:' + INK + ';font-weight:900;font-size:13px;text-transform:uppercase;padding:13px 8px">Directions</a></div>' +
+    '<a href="https://search.google.com/local/writereview?placeid=ChIJt-bOIUbabW0RN2e8F0vJFpI" target="_blank" rel="noopener" style="display:block;margin-top:22px;background:#fff;color:' + INK + ';border:3px solid #000;box-shadow:5px 5px 0 ' + RED + ';padding:14px 16px;text-decoration:none">' +
+    '<div style="font-family:Anton,sans-serif;font-size:22px;text-transform:uppercase;line-height:1.05">Enjoyed Turkish Stars before?</div>' +
+    '<div style="font-size:13px;font-weight:700;color:' + GREY + ';margin-top:4px;line-height:1.45">A quick Google review helps other people in Tauranga find us. Thank you!</div>' +
+    '<div style="margin-top:10px;font-weight:900;font-size:13px;text-transform:uppercase;color:' + RED + '">Leave a Google review &rarr;</div></a>' +
     ideaCard() +
     '<button data-act="neworder" style="cursor:pointer;width:100%;margin-top:12px;background:none;border:0;color:#cfc9bf;font-family:inherit;font-weight:800;font-size:13px;text-decoration:underline;padding:10px">Back to home</button></div>';
 }
