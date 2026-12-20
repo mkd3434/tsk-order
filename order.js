@@ -101,6 +101,19 @@ function fromPrice(item) {
 }
 function needsChoice(item) { return item.variants.length > 0 || item.modifierGroups.length > 0; }
 function canOrder(e, o) { return o.ordering === true && e.item.orderable && !e.item.marketPrice; }
+/* Happy Hour is 11am–5pm only (pickup time; ASAP = now). Mustafa, 20 Dec 2026 */
+var HH_FROM = 11 * 60, HH_TO = 17 * 60;
+function nzMins(d, tz) {
+  try {
+    var h = 0, m = 0;
+    new Intl.DateTimeFormat("en-NZ", { timeZone: tz || "Pacific/Auckland", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { if (x.type === "hour") h = Number(x.value); if (x.type === "minute") m = Number(x.value); });
+    return (h % 24) * 60 + m;
+  } catch (e) { return d.getHours() * 60 + d.getMinutes(); }
+}
+function hhTimeOk(t, tz) { if (!t) return false; var m = nzMins(t.asap ? new Date() : new Date(t.startIso), tz); return m >= HH_FROM && m < HH_TO; }
+function hhLine(c) { return c && c.lines ? c.lines.find(function (l) { return /happy hour/i.test(clean(l.itemName || "")); }) : null; }
+function hhTimes(o) { var tz = o.orderingStatus && o.orderingStatus.timeZone; return pickupTimes(o).filter(function (t) { return hhTimeOk(t, tz); }); }
+function ckTimes(o) { return hhLine(o.cart) ? hhTimes(o) : pickupTimes(o); }
 function pickupTimes(o) { var seen = {}; return (o.fulfillmentTimes || []).filter(function (t) { if (t.type !== "PICKUP" || seen[t.code]) return false; seen[t.code] = 1; return true; }); }
 function statusInfo(o) {
   if (o.ordering === null || (o.ordering && o.fulfillmentTimes === null)) return { dot: "#9a948a", line: "Checking pickup times…" };
@@ -248,13 +261,13 @@ function homeView(o) {
   if (m.error || !m.menus.length) return h + '<p style="padding:40px 16px;text-align:center;font-weight:800">The menu didn\'t load. Please refresh, or call us on 07 579 6390.</p></div>';
   var hh = findRe(/happy hour/i);
   if (hh) {
-    var hhOk = canOrder(hh, o);
+    var hhOk = canOrder(hh, o) && hhTimes(o).length > 0;
     h += '<div style="margin:18px 16px 0;background:' + RED + ';color:#fff;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:14px;display:flex;align-items:center;gap:12px">' +
       '<div style="width:84px;height:84px;flex:none;background:#000;border:2.5px solid #000;overflow:hidden">' + (hh.item.imageUrl ? '<img src="' + esc(wsz(hh.item.imageUrl, 200, 200)) + '" alt="Kebab, chips and a drink" style="width:100%;height:100%;object-fit:cover;display:block">' : "") + '</div>' +
       '<div style="flex:1;min-width:0"><div style="display:inline-block;background:' + YEL + ';color:' + INK + ';font-family:Anton,sans-serif;font-size:12px;padding:3px 8px;transform:rotate(-2deg)">11AM – 5PM</div>' +
       '<div style="font-family:Anton,sans-serif;font-size:24px;text-transform:uppercase;line-height:1;margin-top:7px">Happy Hour · ' + esc(fromPrice(hh.item).replace("from ", "")) + '</div>' +
-      '<div style="font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.35">Small kebab + chips + small drink</div></div>' +
-      '<button type="button" data-act="happy"' + (hhOk ? "" : " disabled") + ' style="cursor:pointer;flex:none;background:' + YEL + ';color:' + INK + ';border:2.5px solid #000;font-family:inherit;font-weight:900;font-size:13px;text-transform:uppercase;padding:11px 14px' + (hhOk ? "" : ";opacity:.5") + '">Grab it</button></div>';
+      '<div style="font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.35">Small kebab + chips + small drink' + (hhOk ? "" : " · pickup 11am–5pm only") + '</div></div>' +
+      '<button type="button" data-act="happy"' + (hhOk ? "" : " disabled") + ' style="cursor:pointer;flex:none;background:' + YEL + ';color:' + INK + ';border:2.5px solid #000;font-family:inherit;font-weight:900;font-size:13px;text-transform:uppercase;padding:11px 14px' + (hhOk ? "" : ";opacity:.5") + '">' + (hhOk ? "Grab it" : "11am–5pm") + '</button></div>';
   }
   h += '<div style="padding:22px 16px 0;display:flex;align-items:baseline;justify-content:space-between"><div style="display:inline-block;background:' + YEL + ';transform:rotate(-1.5deg);padding:5px 14px 7px;box-shadow:4px 4px 0 #000"><h2 style="font-family:\'Permanent Marker\',cursive;color:' + INK + ';font-size:20px;margin:0">Online deals</h2></div><span style="font-size:11.5px;font-weight:800;color:' + GREY + '">Website orders only</span></div>' +
     '<div style="display:flex;gap:11px;overflow-x:auto;padding:16px 16px 8px">' +
@@ -425,12 +438,13 @@ function cartView(o) {
   else if (!lines.length) h += '<div style="text-align:center;padding:60px 20px"><div style="font-size:44px">🥙</div><div style="font-family:Anton,sans-serif;font-size:24px;text-transform:uppercase;margin-top:10px">Nothing here yet</div><button data-act="home" style="cursor:pointer;margin-top:20px;background:' + YEL + ';border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:inherit;font-weight:900;font-size:14px;text-transform:uppercase;padding:13px 22px;color:' + INK + '">Start an order</button></div>';
   else {
     h += '<div style="display:flex;flex-direction:column;gap:11px">';
-    var gbl = gbLine(c), gbe = gbEntry();
+    var gbl = gbLine(c), gbe = gbEntry(), hhl = hhLine(c), hhBlocked = !!hhl && o.fulfillmentTimes !== null && pickupTimes(o).length > 0 && !hhTimes(o).length;
     lines.forEach(function (l) {
       if (gbl && l.lineItemId === gbl.lineItemId) return;
       h += '<div style="background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:12px 13px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase;line-height:1.05">' + esc(clean(l.itemName)) + '</span><span style="font-weight:900;font-size:14px;white-space:nowrap">' + esc(l.linePrice) + '</span></div>' +
         '<div style="font-size:12px;font-weight:600;color:' + GREY + ';line-height:1.45;margin-top:5px">' + esc(l.descriptionLines.map(clean).join(" · ")) + '</div>' +
         (l.status !== "IN_STOCK" ? '<div style="font-size:12px;font-weight:800;color:' + RED + ';margin-top:5px">Not available right now. Please remove it.</div>' : "") +
+        (hhBlocked && l.lineItemId === hhl.lineItemId ? '<div style="font-size:12px;font-weight:800;color:' + RED + ';margin-top:5px">Happy Hour is for pickup 11am–5pm only. Please remove it to check out.</div>' : "") +
         '<div style="display:flex;justify-content:flex-end;margin-top:9px"><div style="display:flex;align-items:center;border:2px solid #000">' +
         '<button data-act="dec:' + l.lineItemId + ':' + l.quantity + '"' + (o.busy ? " disabled" : "") + ' aria-label="' + (l.quantity > 1 ? "One less" : "Remove") + '" style="cursor:pointer;width:32px;height:30px;border:0;border-right:2px solid #000;background:#FFF8E2;font-size:17px;font-weight:900;font-family:inherit;color:' + INK + '">' + (l.quantity > 1 ? "−" : "🗑") + '</button>' +
         '<span style="min-width:30px;text-align:center;font-weight:900;font-size:14px">' + l.quantity + '</span>' +
@@ -469,15 +483,17 @@ function timeLabel(t, tz) {
   catch (e) { return new Date(t.startIso).toLocaleTimeString(); }
 }
 function checkoutView(o) {
-  var c = o.cart, n = c && c.itemCount || 0, times = pickupTimes(o), tz = o.orderingStatus ? o.orderingStatus.timeZone : "";
+  var c = o.cart, n = c && c.itemCount || 0, times = ckTimes(o), hhIn = !!hhLine(c), tz = o.orderingStatus ? o.orderingStatus.timeZone : "";
   if (times.length && !times.some(function (t) { return t.code === S.timeCode; })) S.timeCode = times[0].code;
   var h = headerBar("cart", '<div style="font-family:\'Permanent Marker\',cursive;color:' + YEL + ';font-size:24px">Checkout</div>');
   h += '<div class="scroll" style="flex:1;overflow-y:auto;padding:18px max(16px,calc((100% - 720px)/2)) 22px;display:flex;flex-direction:column;gap:20px">';
   h += '<div><div style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase;margin-bottom:9px">Pickup time</div>';
   if (o.fulfillmentTimes === null && o.ordering) h += '<div style="font-size:13px;font-weight:700">Checking pickup times…</div>';
+  else if (!times.length && hhIn && pickupTimes(o).length) h += '<div style="background:#FBE3DC;border:2.5px solid ' + RED + ';color:#A6331E;font-weight:800;font-size:13px;padding:10px 12px">Happy Hour is for pickup between 11am and 5pm only. Please go back to your order and remove it to check out.</div>';
   else if (!times.length) h += '<div style="background:#FBE3DC;border:2.5px solid ' + RED + ';color:#A6331E;font-weight:800;font-size:13px;padding:10px 12px">We\'re closed for online orders right now. Online orders run Tue–Sun, 11am–8:45pm. Your order is saved here for when we open.</div>';
   else if (times.length > 8) h += '<select data-time="1" aria-label="Pickup time" style="width:100%;border:2.5px solid #000;background:#fff;color:' + INK + ';font-family:inherit;font-weight:800;font-size:15px;padding:12px 10px">' + times.map(function (t) { return '<option value="' + esc(t.code) + '"' + (t.code === S.timeCode ? " selected" : "") + '>' + esc(timeLabel(t, tz)) + '</option>'; }).join("") + '</select>';
   else h += '<div style="display:flex;flex-wrap:wrap;gap:8px">' + times.map(function (t) { var on = t.code === S.timeCode; return '<button data-act="time:' + esc(t.code) + '" style="cursor:pointer;border:2.5px solid #000;background:' + (on ? INK : "#fff") + ';color:' + (on ? YEL : INK) + ';font-family:inherit;font-weight:800;font-size:13px;padding:9px 12px">' + esc(timeLabel(t, tz)) + '</button>'; }).join("") + '</div>';
+  if (hhIn && times.length) h += '<div style="font-size:12px;font-weight:700;color:' + GREY + ';margin-top:8px">Happy Hour pickup times are 11am–5pm.</div>';
   h += '</div>';
   h += '<div><div style="font-family:Anton,sans-serif;font-size:17px;text-transform:uppercase;margin-bottom:9px">Pick up from</div>' +
     '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2.5px solid #000;background:#fff;box-shadow:3px 3px 0 #000;padding:12px 13px"><span aria-hidden="true" style="font-size:24px">📍</span><div style="flex:1;min-width:170px"><div style="font-weight:900;font-size:15px">Turkish Stars Kebab</div><div style="font-weight:700;font-size:13.5px;margin-top:2px">261d Fraser Street, Fraser Cove, Tauranga</div><div style="font-size:12px;font-weight:600;color:' + GREY + ';margin-top:3px">Pickup only. Come to the counter and give your name.</div></div>' +
@@ -608,7 +624,7 @@ function onAct(act) {
     if (es.length) startBuild(es[0], t);
     return;
   }
-  if (cmd === "happy") { var hh = findRe(/happy hour/i); if (hh) startBuild(hh, { key: "happy", name: "Happy Hour" }); return; }
+  if (cmd === "happy") { var hh = findRe(/happy hour/i); if (hh && hhTimes(o).length) startBuild(hh, { key: "happy", name: "Happy Hour" }); return; }
   if (cmd === "item") {
     var e = allItems().find(function (x) { return x.item.id === p[1]; });
     if (!e) return;
@@ -629,8 +645,9 @@ function onAct(act) {
   if (cmd === "checkout") return go("checkout");
   if (cmd === "time") { S.timeCode = act.slice(5); render(); return; }
   if (cmd === "pay") {
-    var times = pickupTimes(o), t = times.find(function (x) { return x.code === S.timeCode; }) || times[0];
+    var times = ckTimes(o), t = times.find(function (x) { return x.code === S.timeCode; }) || times[0];
     if (!t) return;
+    if (hhLine(o.cart) && !hhTimeOk(t, o.orderingStatus && o.orderingStatus.timeZone)) { render(); return; }
     try { sessionStorage.setItem("tsk-pickup", t.asap ? "In 15–20 min" : timeLabel(t, o.orderingStatus && o.orderingStatus.timeZone)); } catch (e) {}
     track("begin_checkout", { value: num(o.cart && o.cart.subtotal), items: (o.cart && o.cart.itemCount) || 0 });
     if (S.paying) return;
